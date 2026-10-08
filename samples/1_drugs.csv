@@ -1,0 +1,22 @@
+drug_name,note
+warfarin,generic name - expect exact
+clopidogrel,generic name - expect exact
+efavirenz,HIV - expect exact
+nevirapine,HIV - expect exact
+isoniazid,TB - expect exact
+rifampicin,TB - expect exact
+artemether,malaria - expect exact
+lumefantrine,malaria - expect exact
+primaquine,malaria / G6PD - expect exact
+chloroquine,malaria - expect exact
+codeine,CYP2D6 - expect exact
+tamoxifen,CYP2D6 - expect exact
+carbamazepine,HLA-B - expect exact
+simvastatin,SLCO1B1 - expect exact
+warfarin sodium,salt form - expect exact
+Plavix,brand name - synonym or no_match
+Coumadin,brand name - synonym or no_match
+ISONIAZID,upper case - expect exact (same lookup as isoniazid)
+efavirenze,misspelled - expect fuzzy or no_match
+DB00682,DrugBank id - likely no_match (ChEBI has no DrugBank ids)
+,blank - expect empty

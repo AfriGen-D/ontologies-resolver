@@ -1,0 +1,18 @@
+disease,note
+type 2 diabetes,expect fuzzy or exact (formal name is type 2 diabetes mellitus)
+hypertension,expect exact
+sickle cell anemia,expect exact or synonym
+malaria,expect exact
+tuberculosis,expect exact
+HIV infection,expect exact
+breast cancer,expect exact (has many child terms)
+asthma,expect exact
+schizophrenia,expect exact
+venous thromboembolism,expect exact
+T2DM,abbreviation - synonym or fuzzy
+high blood pressure,lay term - synonym or fuzzy
+heart attack,lay term - synonym or fuzzy
+"Diabetes Mellitus, Type 2",MeSH-style wording - synonym or fuzzy
+diabetes,broad term - many related and child terms
+tubercolosis,misspelled - fuzzy or no_match
+,blank - expect empty
