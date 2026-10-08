@@ -33,14 +33,14 @@ import os
 import shutil
 import sys
 import time
-from datetime import datetime
 import urllib.error
 import urllib.parse
 import urllib.request
 from collections import Counter
+from datetime import datetime
 from pathlib import Path
 
-__version__ = '1.5.1'
+__version__ = '1.5.2'
 
 # ═══════════════════════════════════════════════════════════════════
 # SETTINGS - edit these to change what gets looked up
@@ -266,7 +266,8 @@ class Http:
             except (urllib.error.URLError, OSError) as e:
                 reason = getattr(e, 'reason', e)
                 if 'CERTIFICATE_VERIFY_FAILED' in str(reason):
-                    raise RuntimeError(f"SSL certificate check failed for {host} (see Troubleshooting)")
+                    raise RuntimeError(f"SSL certificate check failed for {host}. On macOS, run "
+                                       "'Install Certificates.command' in your Python folder in Applications")
                 if attempt < RETRIES - 1:
                     time.sleep(2 ** attempt)
                     continue
@@ -504,7 +505,6 @@ def suggest_separator(rows, mapping):
 
 RELATIONS = {'synonym': 'synonym', 'child': 'child term', 'child_synonym': 'child term synonym',
              'oxo': 'cross-ontology mapping'}
-MATCH_TYPES = ['exact', 'synonym', 'fuzzy', 'no_match', 'error', 'empty']
 TYPE_PLURAL = {'drug': 'drugs', 'phenotype': 'phenotypes'}
 
 
@@ -844,7 +844,7 @@ def step_split(ui, rows, mapping, given):
                              True) else ''
 
 
-def output_prefix(raw, in_path):
+def output_prefix(raw):
     """Turn -o into a prefix: plain names go in the output folder; strip .csv and _resolved."""
     p = clean_path(raw)
     if not p.is_absolute() and p.parent == Path('.'):
@@ -877,7 +877,7 @@ def step_output(ui, in_path, given_prefix, want_terms, categories):
         want_terms = ui.confirm("Also write a terms file with one row per resolved name?", False)
 
     if given_prefix:
-        prefix = output_prefix(given_prefix, in_path)
+        prefix = output_prefix(given_prefix)
         files = planned_files(prefix, categories, want_terms)
     else:
         base, n = f"{in_path.stem}_{timestamp()}", 1
@@ -959,7 +959,7 @@ def parse_args(argv):
     p = argparse.ArgumentParser(
         prog='resolve_csv.py',
         description="Resolve drugs and phenotypes (EBI OLS4) in a CSV and write resolved CSVs.",
-        epilog="Example: python3 resolve_csv.py samples.csv -y -c 'Rx=drug' --terms")
+        epilog="Example: python3 resolve_csv.py 1_drugs.csv -y")
     p.add_argument('input', nargs='?',
                    help="input CSV: a file name in the input folder (e.g. 1_drugs.csv) or a path")
     p.add_argument('-o', '--output', metavar='NAME',
