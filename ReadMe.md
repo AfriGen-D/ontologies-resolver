@@ -1,111 +1,43 @@
-# resolve_csv.py
+# OLS CSV resolver
 
-Looks up the **drugs** and **phenotypes** in your CSV file and tells you their standard names, IDs and synonyms.
+`resolve_csv.py` resolves terms live from the EBI OLS4 API using Python 3.8+ standard library only. Drug terms use ChEBI; phenotype terms use EFO, HP, and MONDO. Matching is attempted in this order: exact label, exact synonym, then fuzzy candidate matching. No result table is hardcoded.
 
-## Folder structure
+## Layout and usage
 
 ```text
-gen2phen-resolv/
-├── resolve_csv.py      the script
-├── README.md           this file
-├── samples/            put your CSV files here
-│   ├── 1_drugs.csv
-│   ├── 2_phenotypes.csv
-│   ├── 3_clinic_export.tsv
-│   └── 4_pgx_cohort.csv
-└── output/             your results appear here (created automatically)
+resolve_csv.py
+README.md
+samples/                 # optional bare-name input directory
+output/                  # created automatically
 ```
 
-## You need
-
-- Python 3.8 or newer (check with `python3 --version`)
-- An internet connection
-
-Nothing else to install.
-
-## How to run it
-
-1. Put your CSV file in the `samples/` folder.
-2. Open a terminal in the `gen2phen-resolv` folder.
-3. Run the script with your file name:
-
-   ```bash
-   python3 resolve_csv.py 1_drugs.csv
-   ```
-
-4. Press **Enter** at each question.
-
-That's it. Your results are in the `output/` folder.
-
-To skip the questions, add `-y`:
+Run without a column flag:
 
 ```bash
-python3 resolve_csv.py 1_drugs.csv -y
+python3 resolve_csv.py samples/1_drugs.csv
+# or, when 1_drugs.csv is in samples/:
+python3 resolve_csv.py 1_drugs.csv
 ```
 
-## Example
+The input may be a CSV or TSV and its delimiter is detected. Columns are selected from their headers: names containing `drug` or `medication` are resolved as drugs; names containing `disease`, `phenotype`, `condition`, or `trait` are resolved as phenotypes. If no header matches, the first column is used as a drug column and the choice is printed. Multiple matching columns are all included in the output.
 
-```text
-$ python3 resolve_csv.py 1_drugs.csv
+`--workers 6` changes concurrency, and `--output path.csv` overrides the default destination. The old `--column`/`-c` option is accepted, ignored, and noted for compatibility; it is not needed.
 
-Detected:
-  drug_name  →  drug
-Use these columns? (Y/n):                  ← press Enter
+Without `--output`, output is always created under `output/` beside the script as `<inputstem>_YYYYMMDD_HHMMSS_resolved.csv`.
 
-19 unique values to resolve (19 drugs).
-Start? (Y/n):                              ← press Enter
+## Output columns
 
-  Type   Unique  Exact  Synonym  Fuzzy  No match
-  drug       19     14        3      1         1
+`child_term`, `canonical_match`, `ontology_id`, `category`, `synonyms`, `status`.
 
-Check this fuzzy match:
-  efavirenze  →  efavirenz [CHEBI:119486]
-Not matched: DB00682
+Synonyms are cleaned (whitespace, tabs, and newlines normalized), deduplicated, exclude the canonical name, and joined with ` | `. CSV quoting is handled by Python's `csv` module.
 
-Wrote output/1_drugs_20261008_214312_resolved.csv
-Wrote output/1_drugs_20261008_214312_drugs.csv
-```
+## Status values
 
-This means 18 of the 19 drugs were found. `efavirenze` was a typo, so check that the suggested `efavirenz` is right. `DB00682` wasn't found.
+| status | meaning |
+|---|---|
+| `matched` | input exactly matches the ontology label |
+| `synonym` | input exactly matches an ontology synonym |
+| `fuzzy` | best returned candidate passes the fuzzy threshold |
+| `unmatched` | no acceptable OLS result, or the request failed |
 
-## Your CSV
-
-- It needs a header row.
-- Drug columns are found if the header contains **drug** or **medication**.
-- Phenotype columns are found if the header contains **disease**, **phenotype**, **condition** or **trait**.
-- Other columns are kept as they are.
-
-If your columns have other names, the script asks you which is which.
-
-## What you get
-
-In `output/`, named after your file plus the date and time:
-
-| File | What's in it |
-| --- | --- |
-| `..._drugs.csv` | One row per drug: what it matched, its ID, synonyms and related forms |
-| `..._phenotypes.csv` | The same, for phenotypes |
-| `..._resolved.csv` | Your original file with the results added |
-
-Start with `_drugs.csv` or `_phenotypes.csv`.
-
-## The `match` column
-
-| Value | Meaning |
-| --- | --- |
-| `exact` | Found exactly |
-| `synonym` | Found under another name (e.g. a brand name) |
-| `fuzzy` | Closest match only: **please check it** |
-| `no_match` | Not found: check the spelling |
-| `empty` | The cell was blank |
-
-## If something goes wrong
-
-| Message | What to do |
-| --- | --- |
-| `File not found` | Check the file is in `samples/` and the name is spelled right |
-| `is a spreadsheet, not a CSV` | In Excel: File → Save As → **CSV UTF-8** |
-| `isn't UTF-8 text` | In Excel: File → Save As → **CSV UTF-8** |
-| `network error` | Check your internet connection and run again |
-
-For all options, run `python3 resolve_csv.py --help`.
+The resolver uses short HTTP timeouts, retries transient requests, runs requests in parallel, and prints progress to stderr.

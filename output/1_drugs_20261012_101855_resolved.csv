@@ -1,0 +1,16 @@
+child_term,canonical_match,ontology_id,category,synonyms,status
+aspirin,,,drug,,unmatched
+warfarin,warfarin,CHEBI:10033,drug,,matched
+clopidogrel,clopidogrel,CHEBI:37941,drug,,matched
+metformin,metformin,CHEBI:6801,drug,,matched
+simvastatin,simvastatin,CHEBI:9150,drug,,matched
+codeine,codeine,CHEBI:16714,drug,,matched
+tamoxifen,tamoxifen,CHEBI:41774,drug,,matched
+efavirenz,efavirenz,CHEBI:119486,drug,,matched
+abacavir,abacavir,CHEBI:421707,drug,,matched
+omeprazole,omeprazole,CHEBI:7772,drug,,matched
+Tylenol,,,drug,,unmatched
+atorvastatin,atorvastatin,CHEBI:39548,drug,,matched
+aspirin,,,drug,,unmatched
+efavirenze,efavirenz,CHEBI:119486,drug,,fuzzy
+xyzfoo,,,drug,,unmatched
