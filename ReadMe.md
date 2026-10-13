@@ -1,3 +1,61 @@
+# OLS CSV resolver
+
+`resolve_csv.py` resolves terms live from the EBI OLS4 API using Python 3.8+ standard library only (plus `openpyxl` if you give it Excel files). Drug terms use ChEBI; phenotype terms use EFO, HP, and MONDO. Matching is attempted in this order: exact label, exact synonym, then fuzzy candidate matching. No result table is hardcoded.
+
+## Layout and usage
+
+```text
+resolve_csv.py
+README.md
+samples/                 # optional bare-name input directory
+output/                  # created automatically
+```
+
+Run without a column flag and the script detects which columns to resolve from their headers:
+
+```bash
+python3 resolve_csv.py patients.xlsx
+```
+
+A bare file name is looked up in `samples/`. A full path to a file anywhere also works.
+
+## Which columns get resolved
+
+The script looks at the header row and picks columns whose names contain certain keywords, for example `Phenotype`, `Disease`, `Ethnicity` or `Drug`. Drug columns are searched in ChEBI. Phenotype columns are searched in EFO, HP and MONDO.
+
+- **A file with drugs only:** if only drug columns are found, only ChEBI is searched.
+- **A file with a mix of drugs and phenotypes:** each column is sent to the right ontologies automatically. You don't need a separate flag.
+
+The script prints the columns it detected before lookups start. Read that line to confirm it found the ones you expected.
+
+## Choosing ontologies
+
+To override which ontologies are searched for a type of column:
+
+```bash
+python3 resolve_csv.py patients.xlsx --ontology phenotype=hp,mondo,efo
+```
+
+Run `python3 resolve_csv.py --help` to see every option.
+
+## Virtual environment setup (one time only)
+
+This project uses a virtual environment so that `openpyxl` (needed for Excel files) is installed separately from your system Python. Create it once, then activate it each time you work. Because setup differs between operating systems, follow the official guides rather than a copy here:
+
+- **Creating and activating a virtual environment** (Linux, macOS and Windows): https://packaging.python.org/en/latest/guides/installing-using-pip-and-virtual-environments/
+- **Python tutorial, virtual environments and packages:** https://docs.python.org/3/tutorial/venv.html
+- **`venv` module reference:** https://docs.python.org/3/library/venv.html
+- **Installing from a requirements file with pip:** https://pip.pypa.io/en/stable/user_guide/#requirements-files
+- **Download Python (3.8 or newer):** https://www.python.org/downloads/
+
+Name the environment `.venv` and create it inside the `gen2phen-resolv` folder, so the activation commands in the next section work as written. Then, with the environment active, install the one dependency:
+
+```bash
+pip install openpyxl
+```
+
+If the project has a `requirements.txt`, run `pip install -r requirements.txt` instead.
+
 ## How to use it: step by step
 
 Do the one-time setup first (see **Virtual environment setup** above). After that, follow these steps every time you resolve a file.
@@ -12,23 +70,32 @@ On Windows, you can also open the folder in File Explorer, click the address bar
 
 ### Step 2: Activate the virtual environment
 
-**Linux / macOS**
+<details>
+<summary><b>Linux / macOS</b></summary>
 
 ```bash
 source .venv/bin/activate
 ```
 
-**Windows (Command Prompt)**
+</details>
+
+<details>
+<summary><b>Windows (Command Prompt)</b></summary>
 
 ```bat
 .venv\Scripts\activate.bat
 ```
 
-**Windows (PowerShell)**
+</details>
+
+<details>
+<summary><b>Windows (PowerShell)</b></summary>
 
 ```powershell
 .venv\Scripts\Activate.ps1
 ```
+
+</details>
 
 You should now see `(.venv)` at the start of your prompt. If you don't, the script may fail with `No module named openpyxl` when you give it an Excel file.
 
@@ -123,14 +190,34 @@ Next time, start again from Step 1. You don't need to repeat the one-time setup.
 
 ### Quick reference
 
+<details>
+<summary><b>Linux / macOS</b></summary>
+
 ```bash
 cd path/to/gen2phen-resolv
-source .venv/bin/activate                         # Windows: .venv\Scripts\activate
+source .venv/bin/activate
 python3 resolve_csv.py patients.xlsx --no-fuzzy   # check run
 python3 resolve_csv.py patients.xlsx              # full run
 # review output/*_terms.csv, fix, re-run
 deactivate
 ```
+
+</details>
+
+<details>
+<summary><b>Windows</b></summary>
+
+```bat
+cd path\to\gen2phen-resolv
+.venv\Scripts\activate.bat
+python resolve_csv.py patients.xlsx --no-fuzzy
+python resolve_csv.py patients.xlsx
+deactivate
+```
+
+In PowerShell, use `.venv\Scripts\Activate.ps1` instead of the activate line.
+
+</details>
 
 To see every option the script accepts:
 
