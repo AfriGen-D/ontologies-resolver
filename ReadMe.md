@@ -2,225 +2,119 @@
 
 `resolve_csv.py` resolves terms live from the EBI OLS4 API using Python 3.8+ standard library only (plus `openpyxl` if you give it Excel files). Drug terms use ChEBI; phenotype terms use EFO, HP, and MONDO. Matching is attempted in this order: exact label, exact synonym, then fuzzy candidate matching. No result table is hardcoded.
 
-## Layout and usage
+## Layout
 
 ```text
-resolve_csv.py
-README.md
-samples/                 # optional bare-name input directory
-output/                  # created automatically
+gen2phen-resolv/
+├── resolve_csv.py
+├── README.md
+├── samples/        # put input files here (optional)
+└── output/         # created automatically
 ```
 
-Run without a column flag and the script detects which columns to resolve from their headers:
+## Setup (one time)
 
-```bash
-python3 resolve_csv.py patients.xlsx
-```
+You need Python 3.8 or newer. For `.xlsx` input you also need `openpyxl`. Using a virtual environment is recommended; follow the official guides rather than a copy here:
 
-A bare file name is looked up in `samples/`. A full path to a file anywhere also works.
+- Creating and activating a virtual environment: https://packaging.python.org/en/latest/guides/installing-using-pip-and-virtual-environments/
+- Python tutorial, virtual environments and packages: https://docs.python.org/3/tutorial/venv.html
+- `venv` module reference: https://docs.python.org/3/library/venv.html
+- Download Python: https://www.python.org/downloads/
 
-## Which columns get resolved
-
-The script looks at the header row and picks columns whose names contain certain keywords, for example `Phenotype`, `Disease`, `Ethnicity` or `Drug`. Drug columns are searched in ChEBI. Phenotype columns are searched in EFO, HP and MONDO.
-
-- **A file with drugs only:** if only drug columns are found, only ChEBI is searched.
-- **A file with a mix of drugs and phenotypes:** each column is sent to the right ontologies automatically. You don't need a separate flag.
-
-The script prints the columns it detected before lookups start. Read that line to confirm it found the ones you expected.
-
-## Choosing ontologies
-
-To override which ontologies are searched for a type of column:
-
-```bash
-python3 resolve_csv.py patients.xlsx --ontology phenotype=hp,mondo,efo
-```
-
-Run `python3 resolve_csv.py --help` to see every option.
-
-## Virtual environment setup (one time only)
-
-This project uses a virtual environment so that `openpyxl` (needed for Excel files) is installed separately from your system Python. Create it once, then activate it each time you work. Because setup differs between operating systems, follow the official guides rather than a copy here:
-
-- **Creating and activating a virtual environment** (Linux, macOS and Windows): https://packaging.python.org/en/latest/guides/installing-using-pip-and-virtual-environments/
-- **Python tutorial, virtual environments and packages:** https://docs.python.org/3/tutorial/venv.html
-- **`venv` module reference:** https://docs.python.org/3/library/venv.html
-- **Installing from a requirements file with pip:** https://pip.pypa.io/en/stable/user_guide/#requirements-files
-- **Download Python (3.8 or newer):** https://www.python.org/downloads/
-
-Name the environment `.venv` and create it inside the `gen2phen-resolv` folder, so the activation commands in the next section work as written. Then, with the environment active, install the one dependency:
+Then, with the environment active:
 
 ```bash
 pip install openpyxl
 ```
 
-If the project has a `requirements.txt`, run `pip install -r requirements.txt` instead.
+CSV and TSV files need nothing extra.
 
-## How to use it: step by step
+## Running it
 
-Do the one-time setup first (see **Virtual environment setup** above). After that, follow these steps every time you resolve a file.
-
-### Step 1: Open a terminal in the project folder
+A bare file name is looked up in `samples/`. A full path to a file anywhere also works.
 
 ```bash
-cd path/to/gen2phen-resolv
+python3 resolve_csv.py drugs.csv
+python3 resolve_csv.py patients.xlsx
+python3 resolve_csv.py /path/to/clinic_export.tsv
 ```
 
-On Windows, you can also open the folder in File Explorer, click the address bar, type `cmd` and press Enter.
+On Windows use `python` instead of `python3`.
 
-### Step 2: Activate the virtual environment
+### Drugs only vs mixed files
 
-<details>
-<summary><b>Linux / macOS</b></summary>
+The script reads the header row and picks columns by keyword:
 
-```bash
-source .venv/bin/activate
-```
+| header contains | treated as | ontologies searched |
+|---|---|---|
+| `drug`, `medication` | drug | ChEBI |
+| `phenotype`, `disease`, `condition`, `ethnicity` | phenotype | EFO, HP, MONDO |
 
-</details>
+- **A file with drugs only** (for example a `Drug` column): only ChEBI is searched.
+- **A file with drugs and phenotypes** (for example `Drug`, `Phenotype`, `Disease`): each column goes to the right ontologies automatically. No extra flag is needed.
 
-<details>
-<summary><b>Windows (Command Prompt)</b></summary>
+The script prints the detected columns before it starts. Check that line to confirm it found the ones you expected. If no column matches, the script stops with a message; rename your headers to include one of the keywords above.
 
-```bat
-.venv\Scripts\activate.bat
-```
+## Options
 
-</details>
+| option | what it does |
+|---|---|
+| `--no-fuzzy` | Exact label and exact synonym matching only. Good for a quick, conservative check run. |
+| `--overwrite` | Replace existing `_onto_code` / `_onto_term` values. Without it, filled-in rows are kept, so your manual fixes survive a re-run. |
+| `--ontology TYPE=ONT,ONT` | Override ontologies for a type. Repeatable. |
 
-<details>
-<summary><b>Windows (PowerShell)</b></summary>
-
-```powershell
-.venv\Scripts\Activate.ps1
-```
-
-</details>
-
-You should now see `(.venv)` at the start of your prompt. If you don't, the script may fail with `No module named openpyxl` when you give it an Excel file.
-
-### Step 3: Prepare your input file
-
-1. Save your file as `.csv`, `.tsv`, `.txt` (delimited) or `.xlsx`.
-2. Make sure the **column headers are in the first row**. Remove any title rows above them.
-3. Check that the headers contain one of the keywords the script looks for (see **Which columns get resolved**), for example `Phenotype`, `Disease`, `Ethnicity` or `Drug`.
-4. For Excel files, put the data on the **first sheet**. Other sheets are ignored.
-5. Copy the file into the `samples/` folder. You can also leave it where it is and give the full path in Step 5.
-
-### Step 4: Do a quick check run (recommended)
-
-Start with exact matches only. This is faster and has no guesses that need checking:
+Examples:
 
 ```bash
 python3 resolve_csv.py patients.xlsx --no-fuzzy
+python3 resolve_csv.py patients.xlsx --ontology phenotype=hp,mondo,efo
+python3 resolve_csv.py patients.xlsx --ontology phenotype=hp --ontology drug=chebi
+python3 resolve_csv.py patients.xlsx --overwrite
 ```
 
-On Windows, use `python` instead of `python3` if `python3` isn't recognised.
+Run `python3 resolve_csv.py --help` to see every option.
 
-Before the lookups start, the script prints which columns it detected and which ontologies it will search. **Read this line.** If a column is missing or wrongly detected, stop with `Ctrl+C`, rename the header and run again.
+## Output files
 
-### Step 5: Run the full resolve
-
-When the detected columns look right, run without `--no-fuzzy` to also get close matches for misspellings:
-
-```bash
-# Bare file name, looked up in samples/
-python3 resolve_csv.py patients.xlsx
-
-# Full path to a file anywhere
-python3 resolve_csv.py "/home/me/data/patients.xlsx"
-python3 resolve_csv.py "C:\Users\me\data\patients.xlsx"
-```
-
-Put quotes around paths that contain spaces.
-
-Every term is looked up live online, so large files take a while. Leave the terminal open until the summary appears.
-
-### Step 6: Read the summary in the terminal
-
-When the run finishes, the script prints:
-
-- how many terms were `matched`, `synonym`, `fuzzy` and `unmatched`
-- a list of every **fuzzy** match (input term → chosen ontology term)
-- a list of every **unmatched** term
-- a warning if any requests failed
-
-If you see a failed-request warning, check your internet connection and run Step 5 again. Those terms may be marked `unmatched` only because the lookup failed.
-
-### Step 7: Find your output files
-
-Two files are written to `output/`:
+Outputs go to `output/`. Names use the input file's name plus a timestamp (`YYYYMMDD_HHMMSS`) taken once per run, so both files share it and earlier runs are never overwritten.
 
 | file | what it is |
 |---|---|
-| `patients_<timestamp>_resolved.xlsx` | Your original file with the `_onto_code` and `_onto_term` columns filled in. It keeps the input's file type (`.xlsx` in, `.xlsx` out; `.csv` in, `.csv` out). |
-| `patients_<timestamp>_terms.csv` | A review table with one row per unique term, its match, ontology ID, synonyms and status. |
+| `<input>_resolved_<timestamp>.<ext>` | Your input with `<column>_onto_code` and `<column>_onto_term` columns added. It keeps the input's file type. |
+| `<input>_terms_<timestamp>.csv` | Review table: one row per unique term with its type, status, ontology, ID, label and synonyms. |
+
+Examples:
+
+| input | outputs |
+|---|---|
+| `drugs.csv` | `drugs_resolved_20261013_181300.csv`, `drugs_terms_20261013_181300.csv` |
+| `patients.xlsx` | `patients_resolved_20261013_181300.xlsx`, `patients_terms_20261013_181300.csv` |
+| `clinic_export.tsv` | `clinic_export_resolved_20261013_181300.tsv`, `clinic_export_terms_20261013_181300.csv` |
 
 Your original input file is never changed.
 
-### Step 8: Review the results
+## Reviewing results
 
-1. Open the `_terms.csv` file in Excel or a text editor.
-2. Filter the `status` column.
-3. **Check every `fuzzy` row.** Make sure the chosen term really means what your input meant. For example, a misspelled drug can fuzzy-match a different drug.
-4. **Look at every `unmatched` row.** Fix spelling in your input, try other ontologies (see **Choosing ontologies**) or map the term by hand.
-5. `matched` and `synonym` rows are exact matches and normally need no checking.
+Open the `_terms_` file and filter the `status` column:
 
-### Step 9: Fix and re-run if needed
+| status | meaning | action |
+|---|---|---|
+| `matched` | exact label match | none normally |
+| `synonym` | exact synonym match | none normally |
+| `fuzzy` | closest candidate, not exact | **check every one** |
+| `unmatched` | nothing found | fix spelling, try other ontologies, or map by hand |
 
-If you corrected terms in your input file, run it again. By default, rows that already have an ontology code or term are **left as they are**, so your manual fixes are kept. To replace existing values, add `--overwrite`:
+Check every `fuzzy` row. A misspelled drug can fuzzy-match a different drug, so confirm the chosen term means what your input meant.
 
-```bash
-python3 resolve_csv.py file_name.xlsx --overwrite
-```
+## Typical workflow
 
-To try different ontologies for terms that didn't match:
+1. Put your file in `samples/`.
+2. Run a conservative pass: `python3 resolve_csv.py file.xlsx --no-fuzzy`.
+3. Run the full pass: `python3 resolve_csv.py file.xlsx`.
+4. Review the `_terms_` file, paying attention to `fuzzy` and `unmatched`.
+5. Correct your input and re-run. Existing values are kept unless you add `--overwrite`.
 
-```bash
-python3 resolve_csv.py patients.xlsx --ontology phenotype=hp,mondo,efo
-```
+## Notes
 
-### Step 10: Deactivate the environment when you're done
-
-```bash
-deactivate
-```
-
-Next time, start again from Step 1. You don't need to repeat the one-time setup.
-
-### Quick reference
-
-<details>
-<summary><b>Linux / macOS</b></summary>
-
-```bash
-cd path/to/gen2phen-resolv
-source .venv/bin/activate
-python3 resolve_csv.py patients.xlsx --no-fuzzy   # check run
-python3 resolve_csv.py patients.xlsx              # full run
-# review output/*_terms.csv, fix, re-run
-deactivate
-```
-
-</details>
-
-<details>
-<summary><b>Windows</b></summary>
-
-```bat
-cd path\to\gen2phen-resolv
-.venv\Scripts\activate.bat
-python resolve_csv.py patients.xlsx --no-fuzzy
-python resolve_csv.py patients.xlsx
-deactivate
-```
-
-In PowerShell, use `.venv\Scripts\Activate.ps1` instead of the activate line.
-
-</details>
-
-To see every option the script accepts:
-
-```bash
-python3 resolve_csv.py --help
-```
+- Lookups go to the live OLS4 API, so you need an internet connection and large files take time. Each unique term is looked up once per run.
+- Results can change as the ontologies are updated; the timestamped outputs let you compare runs.

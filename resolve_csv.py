@@ -1,237 +1,283 @@
 #!/usr/bin/env python3
-"""Resolve terms in delimited text files or Excel workbooks via EBI OLS4."""
-import argparse, csv, difflib, json, re, sys, time, urllib.error, urllib.parse, urllib.request
-from concurrent.futures import ThreadPoolExecutor
+"""
+resolve_csv.py - resolve drug and phenotype terms against EBI OLS4.
+
+Drugs        -> ChEBI
+Phenotypes   -> EFO, HP, MONDO
+
+Matching order: exact label, exact synonym, fuzzy candidate.
+Python 3.8+ standard library only (openpyxl needed for .xlsx).
+
+Outputs (in output/):
+  <stem>_resolved_<YYYYMMDD_HHMMSS><input suffix>
+  <stem>_terms_<YYYYMMDD_HHMMSS>.csv
+"""
+
+import argparse
+import csv
+import difflib
+import json
+import sys
+import time
+import urllib.parse
+import urllib.request
 from datetime import datetime
 from pathlib import Path
 
-OLS = "https://www.ebi.ac.uk/ols4/api"
-BASE = Path(__file__).resolve().parent
-SAMPLES, OUTPUT = BASE / "samples", BASE / "output"
-FUZZY_CUTOFF = 0.85
-KEYWORDS = {
-    "drug": ["drug", "medication", "medicine", "compound"],
-    "phenotype": ["phenotype", "condition", "trait", "symptom"],
-    "disease": ["disease", "diagnosis"],
-    "ethnicity": ["ethnicity", "ethnic", "ancestry", "race"],
+OLS_SEARCH = "https://www.ebi.ac.uk/ols4/api/search"
+SAMPLES_DIR = Path("samples")
+OUTPUT_DIR = Path("output")
+
+# header keyword -> term type
+COLUMN_KEYWORDS = {
+    "drug": "drug",
+    "medication": "drug",
+    "phenotype": "phenotype",
+    "disease": "phenotype",
+    "condition": "phenotype",
+    "ethnicity": "phenotype",
 }
-DEFAULTS = {
-    "drug": ["chebi"], "phenotype": ["hp", "mondo"],
-    "disease": ["mondo", "doid"], "ethnicity": ["hancestro", "afpo"],
+
+DEFAULT_ONTOLOGIES = {
+    "drug": ["chebi"],
+    "phenotype": ["efo", "hp", "mondo"],
 }
-FAILED = []
+
+FUZZY_CUTOFF = 0.8
+REQUEST_PAUSE = 0.1
 
 
-def load_table(path, delimiter=None):
-    """Return (headers, rows, delimiter); rows are dicts and blank rows are skipped."""
-    path = Path(path); suffix = path.suffix.lower()
-    if suffix == ".xls":
-        raise ValueError("Legacy .xls files are not supported; re-save the workbook as .xlsx or .xlsm.")
-    if suffix in (".xlsx", ".xlsm"):
+# ----------------------------------------------------------------- paths
+def resolve_input_path(name):
+    p = Path(name)
+    if p.exists():
+        return p
+    candidate = SAMPLES_DIR / name
+    if candidate.exists():
+        return candidate
+    sys.exit(f"Input file not found: {name} (also looked in {SAMPLES_DIR}/)")
+
+
+def build_output_paths(input_path, output_dir=OUTPUT_DIR):
+    """<stem>_resolved_<stamp><suffix> and <stem>_terms_<stamp>.csv"""
+    input_path = Path(input_path)
+    output_dir.mkdir(parents=True, exist_ok=True)
+    stamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+    resolved = output_dir / f"{input_path.stem}_resolved_{stamp}{input_path.suffix}"
+    terms = output_dir / f"{input_path.stem}_terms_{stamp}.csv"
+    return resolved, terms
+
+
+# ------------------------------------------------------------------- I/O
+def delimiter_for(path):
+    return "\t" if path.suffix.lower() in (".tsv", ".txt") else ","
+
+
+def read_table(path):
+    """Return (header, rows) where rows is a list of lists of strings."""
+    suffix = path.suffix.lower()
+    if suffix == ".xlsx":
         try:
-            from openpyxl import load_workbook
-        except ImportError as e:
-            raise RuntimeError("Excel support requires openpyxl; install it with: pip install openpyxl") from e
-        wb = load_workbook(path, read_only=True, data_only=True)
-        ws = wb.worksheets[0]
-        values = list(ws.iter_rows(values_only=True))
+            import openpyxl
+        except ImportError:
+            sys.exit("Excel files need openpyxl: pip install openpyxl")
+        wb = openpyxl.load_workbook(path, read_only=True, data_only=True)
+        ws = wb.active
+        data = [["" if c is None else str(c) for c in row] for row in ws.iter_rows(values_only=True)]
         wb.close()
-        if not values: return [], [], None
-        headers = [str(x).strip() if x is not None else "" for x in values[0]]
-        rows = []
-        for vals in values[1:]:
-            vals = list(vals) + [None] * max(0, len(headers)-len(vals))
-            if all(v is None or str(v).strip() == "" for v in vals): continue
-            rows.append({h: vals[i] for i, h in enumerate(headers)})
-        return headers, rows, None
-    if suffix not in (".csv", ".tsv", ".txt"):
-        raise ValueError("Unsupported input format. Use .csv, .tsv, .txt, .xlsx, or .xlsm.")
-    with path.open("r", newline="", encoding="utf-8-sig") as f:
-        sample = f.read(8192); f.seek(0)
-        delim = delimiter or ("\t" if suffix == ".tsv" else None)
-        if delim is None:
-            try: delim = csv.Sniffer().sniff(sample, delimiters=",\t;|").delimiter
-            except csv.Error: delim = ","
-        reader = csv.reader(f, delimiter=delim)
-        try: headers = next(reader)
-        except StopIteration: return [], [], delim
-        headers = [str(h).strip() for h in headers]
-        rows = []
-        for vals in reader:
-            if not vals or all(str(v).strip() == "" for v in vals): continue
-            vals = vals + [""] * max(0, len(headers)-len(vals))
-            rows.append({h: vals[i] for i, h in enumerate(headers)})
-        return headers, rows, delim
+    else:
+        with open(path, newline="", encoding="utf-8-sig") as fh:
+            data = list(csv.reader(fh, delimiter=delimiter_for(path)))
+    if not data:
+        sys.exit("Input file is empty.")
+    header, rows = data[0], data[1:]
+    width = len(header)
+    rows = [r + [""] * (width - len(r)) for r in rows]
+    return header, rows
 
 
-def save_table(path, headers, rows, delim=None):
-    path = Path(path); suffix = path.suffix.lower()
-    if suffix == ".xls": raise ValueError("Legacy .xls output is not supported; use .xlsx or .xlsm.")
-    if suffix in (".xlsx", ".xlsm"):
-        try: from openpyxl import Workbook
-        except ImportError as e: raise RuntimeError("Excel support requires openpyxl; install it with: pip install openpyxl") from e
-        wb = Workbook(); ws = wb.active; ws.title = "Resolved"
-        ws.append(headers)
-        for row in rows: ws.append([row.get(h, "") for h in headers])
-        wb.save(path); return
-    if suffix not in (".csv", ".tsv", ".txt"): raise ValueError("Unsupported output format.")
-    d = delim or ("\t" if suffix == ".tsv" else ",")
-    with path.open("w", newline="", encoding="utf-8") as f:
-        w = csv.writer(f, delimiter=d); w.writerow(headers)
-        for row in rows: w.writerow([row.get(h, "") for h in headers])
+def write_table(path, header, rows):
+    suffix = path.suffix.lower()
+    if suffix == ".xlsx":
+        import openpyxl
+        wb = openpyxl.Workbook()
+        ws = wb.active
+        ws.append(header)
+        for r in rows:
+            ws.append(r)
+        wb.save(path)
+    else:
+        with open(path, "w", newline="", encoding="utf-8") as fh:
+            w = csv.writer(fh, delimiter=delimiter_for(path))
+            w.writerow(header)
+            w.writerows(rows)
 
 
-def norm(s): return re.sub(r"\s+", " ", str(s if s is not None else "").strip()).casefold()
-def text(s): return "" if s is None else str(s).strip()
+# --------------------------------------------------------------- columns
+def detect_columns(header):
+    """Return {column index: term type} based on header keywords."""
+    found = {}
+    for i, name in enumerate(header):
+        low = name.strip().lower()
+        for kw, kind in COLUMN_KEYWORDS.items():
+            if kw in low and not low.endswith(("_onto_code", "_onto_term")):
+                found[i] = kind
+                break
+    return found
 
-def clean_syns(syns, label):
-    seen, out = set(), []
-    for s in syns or []:
-        s = text(s); k = norm(s)
-        if s and k != norm(label) and k not in seen: seen.add(k); out.append(s)
-    return out
 
-def get_json(path, params):
-    url = f"{OLS}/{path}?{urllib.parse.urlencode(params)}"; last = None
+# ------------------------------------------------------------------- OLS
+def ols_search(query, ontologies, exact=False, rows=15):
+    params = {
+        "q": query,
+        "ontology": ",".join(ontologies),
+        "rows": rows,
+        "fieldList": "iri,obo_id,label,synonym,ontology_name",
+    }
+    if exact:
+        params["exact"] = "true"
+    url = OLS_SEARCH + "?" + urllib.parse.urlencode(params)
+    req = urllib.request.Request(url, headers={"Accept": "application/json"})
     for attempt in range(3):
         try:
-            req = urllib.request.Request(url, headers={"Accept":"application/json"})
-            with urllib.request.urlopen(req, timeout=30) as r: return json.loads(r.read().decode())
-        except (urllib.error.URLError, TimeoutError, json.JSONDecodeError) as e:
-            last = e; time.sleep(1 + attempt)
-    FAILED.append((url, str(last))); return None
+            with urllib.request.urlopen(req, timeout=30) as resp:
+                return json.load(resp).get("response", {}).get("docs", [])
+        except Exception:
+            if attempt == 2:
+                return []
+            time.sleep(1 + attempt)
+    return []
 
-def best_in_ontology(term, ont, fuzzy=True):
-    t = norm(term)
-    if not t: return None
-    data = get_json("search", {"q":term,"ontology":ont,"exact":"true","rows":20,"queryFields":"label,synonym","fieldList":"label,synonym,obo_id,iri,short_form"})
-    if data is None: return None
-    docs = data.get("response", {}).get("docs", [])
+
+def doc_to_hit(doc, status):
+    return {
+        "status": status,
+        "id": doc.get("obo_id") or doc.get("iri", ""),
+        "label": doc.get("label", ""),
+        "synonyms": "; ".join(doc.get("synonym", []) or []),
+        "ontology": doc.get("ontology_name", ""),
+    }
+
+
+def resolve_term(term, ontologies, fuzzy=True):
+    q = term.strip()
+    if not q:
+        return {"status": "empty", "id": "", "label": "", "synonyms": "", "ontology": ""}
+    low = q.lower()
+
+    # 1. exact label
+    docs = ols_search(q, ontologies, exact=True)
     for d in docs:
-        if norm(d.get("label")) == t: return (0, 1.0, d)
+        if (d.get("label") or "").lower() == low:
+            return doc_to_hit(d, "matched")
+
+    # 2. exact synonym
     for d in docs:
-        if any(norm(s) == t for s in d.get("synonym") or []): return (1, 1.0, d)
-    if not fuzzy: return None
-    data = get_json("search", {"q":term,"ontology":ont,"rows":25,"fieldList":"label,synonym,obo_id,iri,short_form"})
-    if data is None: return None
-    top = None
-    for d in data.get("response", {}).get("docs", []):
-        names = [d.get("label")] + list(d.get("synonym") or [])
-        score = max((difflib.SequenceMatcher(None,t,norm(n)).ratio() for n in names if n), default=0)
-        if score >= FUZZY_CUTOFF and (top is None or score > top[1]): top = (2, score, d)
-    return top
+        if low in [s.lower() for s in (d.get("synonym") or [])]:
+            return doc_to_hit(d, "synonym")
+    time.sleep(REQUEST_PAUSE)
 
-def resolve(term, onts, prefer_best, fuzzy):
-    found = []
-    for i, ont in enumerate(onts):
-        r = best_in_ontology(term, ont, fuzzy)
-        if r is None: continue
-        if not prefer_best and r[0] in (0,1): return r[2], ("matched" if r[0] == 0 else "synonym")
-        found.append((r[0], -r[1], i, r[2]))
-    if not found: return None, "unmatched"
-    rank, _, _, doc = min(found, key=lambda x:x[:3])
-    return doc, ("matched", "synonym", "fuzzy")[rank]
+    # 3. fuzzy candidate
+    if fuzzy:
+        docs = ols_search(q, ontologies, exact=False)
+        best, best_score = None, 0.0
+        for d in docs:
+            names = [d.get("label") or ""] + list(d.get("synonym") or [])
+            for n in names:
+                score = difflib.SequenceMatcher(None, low, n.lower()).ratio()
+                if score > best_score:
+                    best, best_score = d, score
+        if best is not None and best_score >= FUZZY_CUTOFF:
+            return doc_to_hit(best, "fuzzy")
 
-def split_cell(value, enabled):
-    s = text(value)
-    return [p.strip() for p in re.split(r"[;,|]\s*", s) if p.strip()] if enabled else ([s] if s else [])
+    return {"status": "unmatched", "id": "", "label": "", "synonyms": "", "ontology": ""}
 
-def detect_columns(headers, forced=None):
-    if forced:
-        missing = [h for h in forced if h not in headers]
-        if missing: raise ValueError("Column(s) not found: " + ", ".join(missing))
-        return {"drug": forced}
-    cols = {}
-    for h in headers:
-        hl = h.casefold()
-        if hl.endswith("_onto_code") or hl.endswith("_onto_term"):
-            continue
-        for cat, words in KEYWORDS.items():
-            if any(w in hl for w in words): cols.setdefault(cat, []).append(h); break
-    if not cols and headers: cols = {"drug": [headers[0]]}; print(f"No matching headers; treating '{headers[0]}' as a drug column.")
-    return cols
 
-def parse_ontology_args(items):
-    out = {}
+# ------------------------------------------------------------------ main
+def parse_ontology_overrides(items):
+    out = dict(DEFAULT_ONTOLOGIES)
     for item in items or []:
-        if "=" not in item: raise ValueError(f"--ontology expects category=ont1,ont2 (got '{item}')")
-        cat, onts = item.split("=",1); cat = cat.strip().lower()
-        if cat not in DEFAULTS: raise ValueError(f"Unknown category '{cat}'. Use: {', '.join(DEFAULTS)}")
-        out[cat] = [o.strip().lower() for o in onts.split(",") if o.strip()]
+        if "=" not in item:
+            sys.exit(f"--ontology expects type=ont1,ont2 (got '{item}')")
+        kind, onts = item.split("=", 1)
+        kind = kind.strip().lower()
+        if kind not in out:
+            sys.exit(f"Unknown type '{kind}'. Use: {', '.join(out)}")
+        out[kind] = [o.strip().lower() for o in onts.split(",") if o.strip()]
     return out
 
-def find_input(name):
-    p = Path(name)
-    if p.exists(): return p
-    if (SAMPLES/name).exists(): return SAMPLES/name
-    raise ValueError(f"Input file not found: {name} (also looked in {SAMPLES})")
 
 def main():
-    ap = argparse.ArgumentParser(description="Resolve terms in CSV/TSV/TXT/Excel via EBI OLS4.")
-    ap.add_argument("input"); ap.add_argument("--ontology", action="append")
-    ap.add_argument("--prefer", choices=["order","best"], default="order")
-    ap.add_argument("--no-fuzzy", action="store_true"); ap.add_argument("--split", action="store_true")
-    ap.add_argument("--overwrite", action="store_true"); ap.add_argument("--column", action="append", help="force column (repeatable)")
-    ap.add_argument("--workers", type=int, default=6); ap.add_argument("--output")
-    ap.add_argument("--delimiter", help="force delimiter for text input, e.g. ';' or tab")
+    ap = argparse.ArgumentParser(description="Resolve drug/phenotype terms via EBI OLS4.")
+    ap.add_argument("input", help="file name (looked up in samples/) or a path")
+    ap.add_argument("--no-fuzzy", action="store_true", help="exact label/synonym matching only")
+    ap.add_argument("--overwrite", action="store_true", help="replace existing _onto_code/_onto_term values")
+    ap.add_argument("--ontology", action="append", metavar="TYPE=ONT,ONT",
+                    help="override ontologies, e.g. phenotype=hp,mondo,efo (repeatable)")
     args = ap.parse_args()
-    try:
-        path = find_input(args.input)
-        delim = "\t" if args.delimiter == "tab" else args.delimiter
-        headers, rows, input_delim = load_table(path, delim)
-        if not headers: raise ValueError("Input has no header row.")
-        cols = detect_columns(headers, args.column)
-        for cat, hs in cols.items(): print(f"{cat}: {', '.join(hs)}")
-        onts = {**DEFAULTS, **parse_ontology_args(args.ontology)}
-        jobs, seen = [], set()
-        for cat, hs in cols.items():
-            for row in rows:
-                for h in hs:
-                    for term in split_cell(row.get(h), args.split):
-                        key = (cat, norm(term))
-                        if key not in seen: seen.add(key); jobs.append((cat, term))
-        def work(job):
-            cat, term = job
-            doc, status = resolve(term, onts[cat], args.prefer == "best", not args.no_fuzzy)
-            return cat, term, doc, status
-        print(f"Resolving {len(jobs)} unique terms...")
-        with ThreadPoolExecutor(max_workers=max(1,args.workers)) as ex: done = list(ex.map(work, jobs))
-        lookup = {(cat, norm(term)): (doc,status) for (cat,term,doc,status) in done}
-        out_headers = list(headers); used = set(out_headers)
-        mappings = {}
-        for cat, hs in cols.items():
-            for h in hs:
-                code, term = f"{h}_onto_code", f"{h}_onto_term"
-                mappings[h] = (code,term)
-                if code not in used: out_headers.insert(out_headers.index(h)+1, code); used.add(code)
-                if term not in used: out_headers.insert(out_headers.index(code)+1, term); used.add(term)
-        fuzzy_rows=[]; unmatched=[]
-        for row in rows:
-            for cat, hs in cols.items():
-                for h in hs:
-                    code_h, term_h = mappings[h]; original = row.get(h)
-                    existing_code, existing_term = text(row.get(code_h)), text(row.get(term_h))
-                    if not args.overwrite and (existing_code or existing_term): continue
-                    parts = split_cell(original, args.split); resolved=[]
-                    for part in parts:
-                        doc,status = lookup.get((cat,norm(part)),(None,"unmatched"))
-                        if doc:
-                            label=text(doc.get("label")); oid=text(doc.get("obo_id") or doc.get("short_form") or doc.get("iri")); resolved.append((oid,label))
-                            if status == "fuzzy": fuzzy_rows.append((part,label,oid))
-                        else: unmatched.append((cat,part))
-                    row[code_h] = " | ".join(x[0] for x in resolved); row[term_h] = " | ".join(x[1] for x in resolved)
-        OUTPUT.mkdir(exist_ok=True)
-        out_path = Path(args.output) if args.output else OUTPUT / f"{path.stem}_{datetime.now():%Y%m%d_%H%M%S}_resolved{path.suffix.lower()}"
-        save_table(out_path, out_headers, rows, input_delim)
-        terms_path = out_path.parent / f"{out_path.stem}_terms.csv"
-        with terms_path.open("w", newline="", encoding="utf-8") as f:
-            w=csv.writer(f); w.writerow(["child_term","canonical_match","ontology_id","category","synonyms","status"])
-            for cat,term,doc,status in done:
-                w.writerow([term, text(doc.get("label")) if doc else "", text(doc.get("obo_id") or doc.get("short_form") or doc.get("iri")) if doc else "", cat, " | ".join(clean_syns(doc.get("synonym"),doc.get("label"))) if doc else "", status])
-        print(f"\nWrote {out_path}\nWrote {terms_path}")
-        print(f"fuzzy: {len(fuzzy_rows)}, unmatched: {len(unmatched)}")
-        if fuzzy_rows: print("Fuzzy matches (please check before DB import):", *[f"\n  {a!r} -> {b} ({c})" for a,b,c in fuzzy_rows])
-        if FAILED: print(f"WARNING: {len(FAILED)} request(s) failed; some unmatched terms may be wrong.")
-    except (ValueError, RuntimeError, OSError) as e: ap.error(str(e))
 
-if __name__ == "__main__": main()
+    input_path = resolve_input_path(args.input)
+    ontologies = parse_ontology_overrides(args.ontology)
+    header, rows = read_table(input_path)
+
+    columns = detect_columns(header)
+    if not columns:
+        sys.exit("No drug/phenotype columns detected from the header names.")
+    print("Detected columns:")
+    for i, kind in columns.items():
+        print(f"  [{kind}] {header[i]} -> {', '.join(ontologies[kind]).upper()}")
+
+    # add output columns next to each detected column
+    new_header = list(header)
+    code_idx, term_idx = {}, {}
+    for i in sorted(columns):
+        name = header[i]
+        for suffix, store in (("_onto_code", code_idx), ("_onto_term", term_idx)):
+            col = name + suffix
+            if col in new_header:
+                store[i] = new_header.index(col)
+            else:
+                new_header.append(col)
+                store[i] = len(new_header) - 1
+    width = len(new_header)
+    out_rows = [r + [""] * (width - len(r)) for r in rows]
+
+    cache = {}
+    review = {}  # (kind, term) -> hit
+    for r in out_rows:
+        for i, kind in columns.items():
+            term = r[i].strip()
+            if not term:
+                continue
+            if r[code_idx[i]] and r[term_idx[i]] and not args.overwrite:
+                continue  # keep manual / existing values
+            key = (kind, term.lower())
+            if key not in cache:
+                print(f"  resolving ({kind}): {term}")
+                cache[key] = resolve_term(term, ontologies[kind], fuzzy=not args.no_fuzzy)
+                review[(kind, term)] = cache[key]
+                time.sleep(REQUEST_PAUSE)
+            hit = cache[key]
+            if hit["status"] in ("matched", "synonym", "fuzzy"):
+                r[code_idx[i]] = hit["id"]
+                r[term_idx[i]] = hit["label"]
+
+    resolved_path, terms_path = build_output_paths(input_path)
+    write_table(resolved_path, new_header, out_rows)
+
+    with open(terms_path, "w", newline="", encoding="utf-8") as fh:
+        w = csv.writer(fh)
+        w.writerow(["type", "input_term", "status", "ontology", "id", "label", "synonyms"])
+        for (kind, term), h in sorted(review.items()):
+            w.writerow([kind, term, h["status"], h["ontology"], h["id"], h["label"], h["synonyms"]])
+
+    counts = {}
+    for h in review.values():
+        counts[h["status"]] = counts.get(h["status"], 0) + 1
+    print("\nSummary:", ", ".join(f"{k}={v}" for k, v in sorted(counts.items())) or "nothing to resolve")
+    print(f"Resolved file: {resolved_path}")
+    print(f"Review table:  {terms_path}")
+
+
+if __name__ == "__main__":
+    main()
