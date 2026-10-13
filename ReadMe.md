@@ -54,14 +54,58 @@ python3 resolve_csv.py /path/to/clinic_export.tsv
 
 On Windows use `python` instead of `python3`.
 
+### Which option goes with which column
+
+Each kind of column has its own command-line option for choosing ontologies. The option name is the **type**, not the column name: `--ancestry` is the option for your **Ethnicity** column.
+
+| your column | type | option | choices | default (no option given) |
+|---|---|---|---|---|
+| `Phenotype` | phenotype | `--phenotype` | `hp` (HPO; `hpo` also works) | `hp` |
+| `Ethnicity` (or `Ancestry`) | ancestry | `--ancestry` | `afpo`, `hancestro` (`ancestral` also works), or both | `afpo` |
+| `Disease` (or `Condition`, `Diagnosis`) | disease | `--disease` | `mondo`, `doid`, or both | `mondo` |
+| `Drug` (or `Medication`, `Medicine`) | drug | `--drug` | `chebi` | `chebi` |
+
+With two ontologies, separate them with a comma. **The first one goes first**: `afpo,hancestro` searches AfPO, then HANCESTRO.
+
+Examples for a file with `Phenotype` and `Ethnicity` columns:
+
+```bash
+# Phenotype -> HPO, Ethnicity -> AfPO (defaults, no options)
+python3 resolve_csv.py samples/your_file.xlsx
+
+# Phenotype -> HPO, Ethnicity -> HANCESTRO only
+python3 resolve_csv.py samples/your_file.xlsx --ancestry hancestro
+
+# Phenotype -> HPO, Ethnicity -> AfPO first, then HANCESTRO
+python3 resolve_csv.py samples/your_file.xlsx --ancestry afpo,hancestro
+
+# Phenotype -> HPO, Ethnicity -> HANCESTRO first, then AfPO
+python3 resolve_csv.py samples/your_file.xlsx --ancestry hancestro,afpo
+
+# Same, writing the phenotype choice out explicitly
+python3 resolve_csv.py samples/your_file.xlsx --phenotype hp --ancestry afpo,hancestro
+
+# Phenotype -> MONDO instead of HPO (see "Using MONDO (or DOID) for the Phenotype column" below)
+python3 resolve_csv.py samples/your_file.xlsx --column "Phenotype=disease" --column "Ethnicity=ancestry" --disease mondo --ancestry afpo,hancestro
+```
+
+Always check the first lines of the run, which show the ontologies actually used for each column:
+
+```text
+[phenotype] Phenotype -> HP  => Phenotype_onto_code / Phenotype_onto_term
+[ancestry] Ethnicity -> AFPO, HANCESTRO  => Ethnicity_onto_code / Ethnicity_onto_term
+```
+
+If an ethnicity such as `Jewish Israeli` comes back `unmatched` with the default, it is probably not in AfPO (which covers African populations). Run again with `--ancestry afpo,hancestro`.
+
 ### How columns are picked
 
 The script reads the header row and picks columns by **whole word** (case-insensitive; `Drug name`, `drug_name` and `drugName` all count):
 
 | header contains the word | treated as | default ontology | can be changed with |
 |---|---|---|---|
-| `drug`, `medication`, `medicine` (or plurals) | drug | ChEBI | – |
-| `phenotype` (or plural) | phenotype | HPO | – |
+| `drug`, `medication`, `medicine` (or plurals) | drug | ChEBI | `--drug` (only `chebi` for now) |
+| `phenotype` (or plural) | phenotype | HPO | `--phenotype` (only `hp` for now) |
 | `disease`, `condition`, `diagnosis` (or plurals) | disease | MONDO | `--disease` |
 | `ethnicity`, `ancestry` | ancestry | AfPO | `--ancestry` |
 
@@ -108,35 +152,89 @@ python3 resolve_csv.py patients.xlsx --disease doid,mondo --ancestry hancestro,a
 
 Any other value stops the script with a message listing the allowed choices. To allow more ontologies later, add their OLS IDs to `ALLOWED_ONTOLOGIES` near the top of `resolve_csv.py` (and change `DEFAULT_ONTOLOGIES` if you want a different default).
 
-### Resolving the Phenotype column with MONDO (or DOID)
+### Using MONDO (or DOID) for the Phenotype column
 
-By default a `Phenotype` column uses HPO. If your phenotype values are really disease names (for example `Nasopharyngeal carcinoma`), you can resolve that column against the disease ontologies instead. Use `--column` to tell the script to treat `Phenotype` as a disease column:
+**Yes, you can use MONDO for phenotypes.** By default the `Phenotype` column is resolved against HPO. Use MONDO when the values in that column are really disease names (for example `Nasopharyngeal carcinoma`, which is not in HPO).
+
+#### How it works
+
+There is no `--phenotype mondo` option. Instead you tell the script to treat the `Phenotype` column as a **disease** column. Disease columns use the `--disease` ontologies (MONDO by default, or DOID). This takes two things on the command line:
+
+1. `--column "Phenotype=disease"`: treat the Phenotype column as a disease column, so it uses MONDO.
+2. `--column "Ethnicity=ancestry"`: keep resolving the Ethnicity column. **This is required.** As soon as you use `--column`, automatic column detection is switched off, so any column you do not list is **not** resolved.
+
+You can then add `--disease` to choose MONDO, DOID or both, and `--ancestry` to choose the ethnicity ontologies, as usual.
+
+#### Every phenotype choice, with the exact command
+
+| Phenotype column resolved against | command |
+|---|---|
+| **HPO** (default) | `python3 resolve_csv.py samples/your_file.xlsx` |
+| **MONDO** | `python3 resolve_csv.py samples/your_file.xlsx --column "Phenotype=disease" --column "Ethnicity=ancestry"` |
+| **MONDO**, written out explicitly | `python3 resolve_csv.py samples/your_file.xlsx --column "Phenotype=disease" --column "Ethnicity=ancestry" --disease mondo` |
+| **DOID** | `python3 resolve_csv.py samples/your_file.xlsx --column "Phenotype=disease" --column "Ethnicity=ancestry" --disease doid` |
+| **MONDO first, then DOID** | `python3 resolve_csv.py samples/your_file.xlsx --column "Phenotype=disease" --column "Ethnicity=ancestry" --disease mondo,doid` |
+| **DOID first, then MONDO** | `python3 resolve_csv.py samples/your_file.xlsx --column "Phenotype=disease" --column "Ethnicity=ancestry" --disease doid,mondo` |
+| **HPO first, then MONDO** | Needs a one-line code change, see [below](#hpo-and-mondo-on-the-same-column) |
+
+Add `--ancestry ...` to any of these to choose the Ethnicity ontologies, for example:
 
 ```bash
-# Phenotype -> MONDO, Ethnicity -> AfPO
-python3 resolve_csv.py samples/your_file.xlsx --column "Phenotype=disease" --column "Ethnicity=ancestry"
-
-# Phenotype -> MONDO, then DOID; Ethnicity -> AfPO, then HANCESTRO
+# Phenotype -> MONDO; Ethnicity -> AfPO first, then HANCESTRO
 python3 resolve_csv.py samples/your_file.xlsx \
-  --column "Phenotype=disease" --column "Ethnicity=ancestry" \
-  --disease mondo,doid --ancestry afpo,hancestro
-
-# Phenotype -> DOID only
-python3 resolve_csv.py samples/your_file.xlsx --column "Phenotype=disease" --column "Ethnicity=ancestry" --disease doid
+  --column "Phenotype=disease" \
+  --column "Ethnicity=ancestry" \
+  --disease mondo \
+  --ancestry afpo,hancestro
 ```
 
-The start-of-run lines confirm it:
+#### Check it worked
+
+Before any lookups, the script prints which ontology each column uses. With MONDO for phenotypes you should see `[disease]` and `MONDO` on the Phenotype line:
 
 ```text
-[disease] Phenotype -> MONDO  => Phenotype_onto_code / Phenotype_onto_term
-[ancestry] Ethnicity -> AFPO  => Ethnicity_onto_code / Ethnicity_onto_term
+Detected columns:
+  [disease] Phenotype -> MONDO  => Phenotype_onto_code / Phenotype_onto_term
+  [ancestry] Ethnicity -> AFPO, HANCESTRO  => Ethnicity_onto_code / Ethnicity_onto_term
 ```
 
-Results still go into `Phenotype_onto_code` / `Phenotype_onto_term`.
+If the Phenotype line still says `[phenotype] Phenotype -> HP`, the `--column "Phenotype=disease"` option was not given. If there is no Ethnicity line, you left out `--column "Ethnicity=ancestry"`.
 
-- **List every column you want resolved.** `--column` switches off automatic detection, so a column you leave out is not resolved.
-- **Start from your original file**, not from a resolved output that already holds HPO codes. If you do re-run on a resolved file, add `--overwrite`; otherwise rows that already have codes are kept.
-- `--phenotype mondo` does **not** work, because phenotype allows only `hp` for now. To try HPO first and MONDO second on the same column, change the phenotype line in `ALLOWED_ONTOLOGIES` to `"phenotype": ["hp", "mondo"],` and run with `--phenotype hp,mondo`, or `--phenotype mondo,hp` to put MONDO first.
+#### Where the results go
+
+The MONDO codes and labels are written to the **same** columns as before: `Phenotype_onto_code` and `Phenotype_onto_term`. Nothing new is added to your file. In the `_terms_` review file these rows have type `disease` and ontology `mondo`.
+
+#### Before you run
+
+- **Start from your original file in `samples/`.** If you run on a resolved file that already holds HPO codes, those rows are kept unless you add `--overwrite`.
+- **Column names are your header names.** If your file uses `Phenotype_Disease` instead of `Phenotype`, write `--column "Phenotype_Disease=disease"`.
+- **Compare before deciding.** Run once with the default (HPO) and once with MONDO, then compare the two `_terms_` files to see which gives better matches for your data. Each run writes new timestamped files, so nothing is overwritten.
+
+#### What does not work
+
+| you type | what happens |
+|---|---|
+| `--phenotype mondo` | Stops with: `--phenotype: 'mondo' is not allowed. Choose from: hp`. The phenotype option only allows HPO for now. |
+| `--disease mondo` on its own | Does nothing for your Phenotype column: it only applies to columns of type `disease`, and your file has no `Disease` column. Add `--column "Phenotype=disease"`. |
+| `--column "Phenotype=disease"` without `--column "Ethnicity=ancestry"` | Phenotype is resolved with MONDO, but Ethnicity is **not resolved at all**. |
+
+#### HPO and MONDO on the same column
+
+To search HPO first and fall back to MONDO (or the other way round) within one column, allow MONDO for phenotypes by changing one line in `ALLOWED_ONTOLOGIES` near the top of `resolve_csv.py`:
+
+```python
+"phenotype": ["hp", "mondo"],
+```
+
+Then no `--column` options are needed:
+
+```bash
+python3 resolve_csv.py samples/your_file.xlsx --phenotype hp,mondo      # HPO first, then MONDO
+python3 resolve_csv.py samples/your_file.xlsx --phenotype mondo,hp      # MONDO first, then HPO
+python3 resolve_csv.py samples/your_file.xlsx --phenotype mondo         # MONDO only
+```
+
+The `ontology` column in the `_terms_` file shows which ontology each match came from, and the codes carry their prefix (`HP:` or `MONDO:`).
 
 ## Options
 
