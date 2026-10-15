@@ -1,0 +1,4 @@
+type,input_term,status,score,ontology,id,label,synonyms,note
+phenotype,Breast & Ovarian Cancer,split,1.00,hp,HP:0003002; HP:0100615,Breast carcinoma; Ovarian neoplasm,,"split into: Breast Cancer | Ovarian Cancer (Breast Cancer -> synonym, Ovarian Cancer -> synonym)"
+phenotype,Breast Cancer,synonym,1.00,hp,HP:0003002,Breast carcinoma,Breast cancer,
+phenotype,Nasopharyngeal carcinoma,unmatched,,,,,,

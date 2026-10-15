@@ -1,0 +1,6 @@
+type,input_term,status,score,ontology,id,label,synonyms,note
+ancestry,Jewish Israeli,matched,1.00,hancestro,HANCESTRO:0588,Jewish Israeli,,
+phenotype,Atherosclerosis,matched,1.00,hp,HP:0002621,Atherosclerosis,Atherosclerotic cardiovascular disease; Narrowing and hardening of arteries; Plaque build-up in arteries,
+phenotype,CVDs,unmatched,,,,,,
+phenotype,Ischemic Stroke,matched,1.00,hp,HP:0002140,Ischemic stroke,Ischaemic stroke,
+phenotype,Myocardial infarction,matched,1.00,hp,HP:0001658,Myocardial infarction,Heart attack; MI,
