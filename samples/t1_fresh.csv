@@ -1,0 +1,9 @@
+SampleID,Drug,Phenotype,Disease,Ethnicity
+S001,efavirenz,seizure,asthma,Yoruba
+S002,warfarin,hypertension,type 2 diabetes mellitus,Zulu
+S003,clopidogrel,wheezing,HIV infection,Xhosa
+S004,codeine,cough,breast cancer,Akan
+S005,tamoxifen,eczema,asthma,Igbo
+S006,efavirenze,,,
+S007,,,asthma; hypertension,NA
+S008,,,,

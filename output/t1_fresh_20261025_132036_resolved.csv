@@ -1,0 +1,9 @@
+SampleID,Drug,Phenotype,Disease,Ethnicity,Drug_onto_code,Drug_onto_term,Drug_onto_parent,Drug_onto_category,Drug_onto_xrefs,Phenotype_onto_code,Phenotype_onto_term,Phenotype_onto_parent,Phenotype_onto_category,Phenotype_onto_xrefs,Disease_onto_code,Disease_onto_term,Disease_onto_parent,Disease_onto_category,Disease_onto_xrefs,Ethnicity_onto_code,Ethnicity_onto_term,Ethnicity_onto_parent,Ethnicity_onto_category,Ethnicity_onto_xrefs
+S001,efavirenz,seizure,asthma,Yoruba,CHEBI:119486,efavirenz,,,,HP:0001250,Seizure,,,,MONDO:0004979,asthma,,,,AfPO:0000105,Yoruba,,,
+S002,warfarin,hypertension,type 2 diabetes mellitus,Zulu,CHEBI:10033,warfarin,,,,HP:0000822,Hypertension,,,,MONDO:0005148,type 2 diabetes mellitus,,,,AfPO:0000069,Zulu,,,
+S003,clopidogrel,wheezing,HIV infection,Xhosa,CHEBI:37941,clopidogrel,,,,HP:0030828,Wheezing,,,,,,,,,AfPO:0000116,Xhosa,,,
+S004,codeine,cough,breast cancer,Akan,CHEBI:16714,codeine,,,,HP:0012735,Cough,,,,MONDO:0007254,breast cancer,,,,AfPO:0000203,Akan,,,
+S005,tamoxifen,eczema,asthma,Igbo,CHEBI:41774,tamoxifen,,,,,,,,,MONDO:0004979,asthma,,,,AfPO:0000087,Igbo,,,
+S006,efavirenze,,,,CHEBI:119486,efavirenz,,,,,,,,,,,,,,,,,,
+S007,,,asthma; hypertension,NA,,,,,,,,,,,,,,,,,,,,
+S008,,,,,,,,,,,,,,,,,,,,,,,,
