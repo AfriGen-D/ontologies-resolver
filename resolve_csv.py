@@ -1,653 +1,584 @@
 #!/usr/bin/env python3
 """
-resolve_csv.py - resolve drug, phenotype and ancestry terms against EBI OLS4.
+resolve_csv.py - resolve phenotype/trait and ethnicity terms to ontology IDs.
 
-Drugs        -> ChEBI
-Phenotypes   -> HPO
-Diseases     -> MONDO (default), DOID, or both     (--disease)
-Ancestry     -> AfPO (default), HANCESTRO, or both  (--ancestry)
+Resolution order per term:
+  1. --mappings file (your manual fixes)      status: mapped
+  -  pharmacogenomic sentences (not terms)    status: pgx_statement (note: drug=...)
+  2. GWAS Catalog trait->EFO mappings         status: gwas  (gwas_multi = several IDs, review)
+  3. OLS4 exact label match                   status: exact
+  4. OLS4 match after normalisation           status: normalized
+  5. OLS4 synonym match                       status: synonym
+  6. MeSH-style rewrites (GWAS/OLS, strict)   status: rescued <- quick check
+  7. OLS4 fuzzy match (if enabled)            status: fuzzy   <- review these
+  otherwise                                   status: unmatched / error
 
-When two ontologies are given, the first one listed has priority.
-
-Matching order: exact label, exact synonym, fuzzy candidate.
-Python 3.8+ standard library only (openpyxl needed for .xlsx).
-
-Outputs (in output/ next to this script):
-  <stem>_resolved_<YYYYMMDD_HHMMSS><input suffix>
-  <stem>_terms_<YYYYMMDD_HHMMSS>.csv
+Examples:
+  python3 resolve_csv.py file.xlsx --gwas auto
+  python3 resolve_csv.py file.csv --gwas auto --eth-split ','
+  python3 resolve_csv.py file.xlsx --gwas auto --mappings fixes.csv \
+      --ontology phenotype=efo,hp,mondo,doid --ontology ethnicity=hancestro,afpo
+  python3 resolve_csv.py file.csv --no-fuzzy --no-rescue --pheno-cols "Trait" --eth-cols "Ancestry"
 """
+import warnings
+warnings.filterwarnings("ignore", message=".*OpenSSL.*")
 
 import argparse
-import csv
-import difflib
 import json
+import os
 import re
 import sys
+import threading
 import time
-import urllib.error
-import urllib.parse
-import urllib.request
-from datetime import datetime
-from pathlib import Path
+from collections import defaultdict, Counter
+from concurrent.futures import ThreadPoolExecutor, as_completed
+from difflib import SequenceMatcher
 
+try:
+    import pandas as pd
+    import requests
+except ImportError as e:
+    sys.exit("Missing package: %s\nRun: pip install pandas requests openpyxl" % e.name)
+
+# ---------------------------------------------------------------- settings
+SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 OLS_SEARCH = "https://www.ebi.ac.uk/ols4/api/search"
-BASE_DIR = Path(__file__).resolve().parent
-SAMPLES_DIR = BASE_DIR / "samples"
-OUTPUT_DIR = BASE_DIR / "output"
-
-# header word -> term type (whole-word match, case-insensitive)
-COLUMN_KEYWORDS = {
-    "drug": "drug", "drugs": "drug",
-    "medication": "drug", "medications": "drug",
-    "medicine": "drug", "medicines": "drug",
-    "phenotype": "phenotype", "phenotypes": "phenotype",
-    "disease": "disease", "diseases": "disease",
-    "condition": "disease", "conditions": "disease",
-    "diagnosis": "disease", "diagnoses": "disease",
-    "ethnicity": "ancestry", "ancestry": "ancestry",
+GWAS_FILE = os.path.join(SCRIPT_DIR, "gwas-catalog-trait-mappings.tsv")
+GWAS_URLS = [
+    "https://ftp.ebi.ac.uk/pub/databases/gwas/releases/latest/gwas-catalog-trait-mappings.tsv",
+    "https://www.ebi.ac.uk/gwas/api/search/downloads/trait_mappings",
+]
+CACHE_FILE = os.path.join(SCRIPT_DIR, ".ols_cache_v3.json")
+DEFAULT_ONTS = {
+    "phenotype": ["efo", "mondo", "hp", "doid"],
+    "ethnicity": ["hancestro", "afpo"],
 }
+PHENO_RE = re.compile(r"\b(phenotype|trait|disease|condition|outcome|diagnos)\w*")
+ETH_RE = re.compile(r"\b(ethnic|ancestr|race)\w*")
+# NEW: pharmacogenomic sentences ("... is associated with decreased dose of warfarin ...")
+PGX_RE = re.compile(r"\b(?:is|are)(?: not)? associated with\b", re.I)
+DRUG_RE = re.compile(r"\b(?:dose|metabolism|concentrations?|clearance|response|exposure|"
+                     r"toxicity|efficacy|levels?) (?:of|to) ([A-Za-z][\w-]+)", re.I)
+# Output column suffixes — always Gen2Phen convention.
+# If the file already has _onto_code / _onto_term, they are filled in place.
+# If not, they are created.
+SUFFIXES = ("_onto_code", "_onto_term", "_match_status")
+# NEW: NR / not reported etc. are treated as empty
+EMPTY_VALUES = {"", "na", "n/a", "nan", "none", "null", "-",
+                "nr", "not reported", "unknown", "not available"}
+HEADERS = {"Accept": "application/json", "User-Agent": "resolve_csv.py"}
+REVIEW_STATUSES = {"fuzzy", "gwas_multi", "rescued", "unmatched", "error"}
 
-# a header containing any of these words is NOT a term column
-# (e.g. "Drug dose", "drug_start_date", "Disease onset age")
-COLUMN_EXCLUDE = {
-    "dose", "dosage", "date", "age", "onset", "id", "code", "start", "stop",
-    "end", "duration", "route", "frequency", "freq", "unit", "units", "count",
-    "number", "num", "status", "year", "years", "time", "storage", "notes",
-    "comment", "comments",
-}
+# ---------------------------------------------------------------- text helpers
+def norm_basic(s):
+    """Lowercase and collapse whitespace."""
+    return re.sub(r"\s+", " ", str(s)).strip().lower()
 
-# Ontologies each type may use (OLS ontology IDs). Add new options here.
-ALLOWED_ONTOLOGIES = {
-    "drug": ["chebi"],
-    "phenotype": ["hp"],
-    "disease": ["mondo", "doid"],
-    "ancestry": ["afpo", "hancestro"],
-}
+def norm_full(s):
+    """Also unify dashes and '&', and drop punctuation."""
+    s = norm_basic(s).replace("&", " and ")
+    s = re.sub(r"[\u2010-\u2015]", "-", s)
+    s = re.sub(r"[^\w\s]", " ", s)
+    return re.sub(r"\s+", " ", s).strip()
 
-# Used when the matching terminal option is not given.
-# Order = priority when several ontologies return a match.
-DEFAULT_ONTOLOGIES = {
-    "drug": ["chebi"],
-    "phenotype": ["hp"],
-    "disease": ["mondo"],
-    "ancestry": ["afpo"],
-}
+def uri_to_id(uri):
+    """http://www.ebi.ac.uk/efo/EFO_0004340 -> EFO:0004340"""
+    last = uri.strip().rstrip("/").rsplit("/", 1)[-1].split("#")[-1]
+    return last.replace("_", ":", 1) if "_" in last else last
 
-# friendly names accepted on the terminal -> OLS ontology ID
-ONTOLOGY_ALIASES = {
-    "hpo": "hp",
-    "ancestral": "hancestro",
-}
+# ---------------------------------------------------------------- MeSH rewrites
+MESH_SWAPS = [
+    (r"\bneoplasms?\b", "cancer"),
+    (r"\bcarcinomas?\b", "cancer"),
+    (r"\bneoplasms?\b", "tumor"),
+    (r"\bdiseases\b", "disease"),
+    (r"\bdisorders\b", "disorder"),
+    (r"\bsyndromes\b", "syndrome"),
+    (r"\binfections\b", "infection"),
+]
 
-SUPPORTED_SUFFIXES = (".csv", ".tsv", ".txt", ".xlsx")
-FUZZY_CUTOFF = 0.8
-REQUEST_PAUSE = 0.1
-OUTPUT_SUFFIXES = ("_onto_code", "_onto_term")
-HIT_STATUSES = ("mapped", "matched", "synonym", "fuzzy", "split")
+def _mesh_clean(term):
+    t = re.sub(r"\[.*?\]", " ", term)            # [brackets]
+    t = re.sub(r"\(.*?\)", " ", t)                # (qualifiers)
+    t = re.sub(r"\bNOS\b", " ", t, flags=re.I)    # not otherwise specified
+    return re.sub(r"\s+", " ", t).strip(" ,;-")
 
-# Combined terms ("Breast & Ovarian Cancer") are split on these when the
-# whole term has no exact match. Codes and labels are joined with
-# MULTI_SEPARATOR in the output cells.
-SPLIT_PATTERN = r"\s*(?:&|\+|;|/|\band\b)\s*"
-MULTI_SEPARATOR = "; "
-DEFAULT_MAPPING_FILE = BASE_DIR / "mappings.csv"
+def _mesh_uninvert(term):
+    """'Neoplasms, Breast' -> 'Breast Neoplasms'"""
+    parts = [p.strip() for p in term.split(",") if p.strip()]
+    return " ".join(reversed(parts)) if len(parts) >= 2 else None
 
-# Cell values that mean "no data". These are skipped, never sent to OLS,
-# and their _onto_code / _onto_term cells are left empty.
-MISSING_VALUES = {
-    "na", "n/a", "n.a.", "nan", "none", "null", "nil", "-", "--", "?",
-    "unknown", "not known", "not reported", "not available", "not applicable",
-    "not specified", "unspecified", "nr", "nd", "not done", "missing",
-}
+def mesh_candidates(term):
+    """Rewritten versions of term, most likely first, no duplicates.
+    Never drops words (no 'Breast Neoplasms' -> 'Neoplasms')."""
+    seen = {norm_full(term)}
+    out = []
 
+    def add(t):
+        if t:
+            t = re.sub(r"\s+", " ", t).strip(" ,;-")
+            if t and norm_full(t) not in seen:
+                seen.add(norm_full(t))
+                out.append(t)
 
-class OLSError(Exception):
-    """OLS could not be reached after retries."""
-
-
-# ----------------------------------------------------------------- paths
-def resolve_input_path(name):
-    p = Path(name).expanduser()
-    if p.is_file():
-        return p
-    candidate = SAMPLES_DIR / name
-    if candidate.is_file():
-        return candidate
-    sys.exit(f"Input file not found: {name} (also looked in {SAMPLES_DIR})")
-
-
-def build_output_paths(input_path, output_dir=OUTPUT_DIR):
-    """<stem>_resolved_<stamp><suffix> and <stem>_terms_<stamp>.csv"""
-    input_path = Path(input_path)
-    output_dir.mkdir(parents=True, exist_ok=True)
-    stamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-    resolved = output_dir / f"{input_path.stem}_resolved_{stamp}{input_path.suffix}"
-    terms = output_dir / f"{input_path.stem}_terms_{stamp}.csv"
-    return resolved, terms
-
-
-# ------------------------------------------------------------------- I/O
-def delimiter_for(path):
-    return "\t" if path.suffix.lower() in (".tsv", ".txt") else ","
-
-
-def cell_text(value):
-    return "" if value is None else str(value).strip()
-
-
-def load_openpyxl():
-    try:
-        import openpyxl
-    except ImportError:
-        sys.exit("Excel files need openpyxl: pip install openpyxl")
-    return openpyxl
-
-
-def read_table(path):
-    """Return (header, rows).
-
-    CSV/TSV: every cell is a string.
-    XLSX: cells keep their native types (numbers, dates) so they are written
-    back unchanged; term cells are converted to text only for lookup.
-    """
-    suffix = path.suffix.lower()
-    if suffix not in SUPPORTED_SUFFIXES:
-        sys.exit(f"Unsupported file type '{path.suffix}'. Use: {', '.join(SUPPORTED_SUFFIXES)}")
-    if suffix == ".xlsx":
-        openpyxl = load_openpyxl()
-        wb = openpyxl.load_workbook(path, read_only=True, data_only=True)
-        ws = wb.active
-        data = [list(row) for row in ws.iter_rows(values_only=True)]
-        wb.close()
-        # drop fully empty trailing rows that Excel often leaves behind
-        while data and all(c is None or cell_text(c) == "" for c in data[-1]):
-            data.pop()
-    else:
-        with open(path, newline="", encoding="utf-8-sig") as fh:
-            data = list(csv.reader(fh, delimiter=delimiter_for(path)))
-    if not data:
-        sys.exit("Input file is empty.")
-    header = [cell_text(h) for h in data[0]]
-    rows = data[1:]
-    width = len(header)
-    blank = None if suffix == ".xlsx" else ""
-    rows = [list(r) + [blank] * (width - len(r)) for r in rows]
-    return header, rows
-
-
-def write_table(src_path, dst_path, header, rows):
-    suffix = dst_path.suffix.lower()
-    if suffix == ".xlsx":
-        openpyxl = load_openpyxl()
-        # edit a copy of the original workbook so other sheets, formatting
-        # and formulas outside the term columns are preserved
-        wb = openpyxl.load_workbook(src_path)
-        ws = wb.active
-        for c, value in enumerate(header, start=1):
-            ws.cell(row=1, column=c, value=value)
-        for r_i, row in enumerate(rows, start=2):
-            for c, value in enumerate(row, start=1):
-                cell = ws.cell(row=r_i, column=c)
-                if cell.value != value and not (cell.value is None and value in ("", None)):
-                    cell.value = value
-        wb.save(dst_path)
-    else:
-        with open(dst_path, "w", newline="", encoding="utf-8") as fh:
-            w = csv.writer(fh, delimiter=delimiter_for(dst_path))
-            w.writerow(header)
-            w.writerows(rows)
-
-
-# --------------------------------------------------------------- columns
-def header_words(name):
-    """Split a header into lowercase words: 'drugStartDate' -> drug, start, date."""
-    spaced = re.sub(r"([a-z0-9])([A-Z])", r"\1 \2", name)
-    return re.findall(r"[a-z]+", spaced.lower())
-
-
-def detect_columns(header):
-    """Return {column index: term type} based on whole-word header keywords."""
-    found = {}
-    for i, name in enumerate(header):
-        if name.strip().lower().endswith(OUTPUT_SUFFIXES):
-            continue
-        words = header_words(name)
-        if any(w in COLUMN_EXCLUDE for w in words):
-            continue
-        for w in words:
-            if w in COLUMN_KEYWORDS:
-                found[i] = COLUMN_KEYWORDS[w]
-                break
-    return found
-
-
-def columns_from_args(header, items, types):
-    """--column NAME=TYPE overrides automatic detection."""
-    lookup = {h.strip().lower(): i for i, h in enumerate(header)}
-    found = {}
-    for item in items:
-        if "=" not in item:
-            sys.exit(f"--column expects NAME=TYPE (got '{item}')")
-        name, kind = item.rsplit("=", 1)
-        name, kind = name.strip(), kind.strip().lower()
-        if kind not in types:
-            sys.exit(f"Unknown type '{kind}'. Use: {', '.join(types)}")
-        if name.lower() not in lookup:
-            sys.exit(f"Column '{name}' not found. Header is: {', '.join(header)}")
-        found[lookup[name.lower()]] = kind
-    return found
-
-
-def find_header(header, name):
-    """Index of a header (case- and surrounding-space-insensitive), or None."""
-    target = name.strip().lower()
-    for i, h in enumerate(header):
-        if h.strip().lower() == target:
-            return i
-    return None
-
-
-def output_prefix(header, name):
-    """Pick where results go for a term column.
-
-    Uses an existing <prefix>_onto_code / <prefix>_onto_term pair if the file
-    already has one, trying the full column name first and then shorter
-    underscore-separated prefixes ('Phenotype_Main' -> 'Phenotype').
-    Otherwise the full column name is used and new columns are added.
-    """
-    name = name.strip()
-    parts = name.split("_")
-    for n in range(len(parts), 0, -1):
-        prefix = "_".join(parts[:n])
-        if (find_header(header, prefix + "_onto_code") is not None
-                and find_header(header, prefix + "_onto_term") is not None):
-            return prefix
-    return name
-
-
-def parse_into(header, items):
-    """--into NAME=PREFIX -> {column index: prefix}"""
-    out = {}
-    for item in items or []:
-        if "=" not in item:
-            sys.exit(f"--into expects NAME=PREFIX (got '{item}')")
-        name, prefix = (s.strip() for s in item.rsplit("=", 1))
-        i = find_header(header, name)
-        if i is None:
-            sys.exit(f"--into: column '{name}' not found.")
-        if not prefix:
-            sys.exit(f"--into {name}= needs a prefix")
-        out[i] = prefix
+    cleaned = _mesh_clean(term)
+    add(cleaned)
+    uninv = _mesh_uninvert(cleaned)
+    add(uninv)
+    for base in [b for b in (uninv, cleaned) if b]:
+        for pattern, repl in MESH_SWAPS:
+            if re.search(pattern, base, flags=re.I):
+                add(re.sub(pattern, repl, base, flags=re.I))
     return out
 
+# ---------------------------------------------------------------- cache
+_cache = {}
+_cache_lock = threading.Lock()
 
-# ------------------------------------------------------------------- OLS
-def ols_search(query, ontologies, exact=False, rows=15):
+def load_cache():
+    global _cache
+    try:
+        with open(CACHE_FILE, encoding="utf-8") as f:
+            _cache = json.load(f)
+        print("  Loaded OLS cache: %d entries" % len(_cache))
+    except FileNotFoundError:
+        _cache = {}
+    except Exception:
+        print("  WARNING: cache file unreadable; starting fresh.")
+        _cache = {}
+
+def save_cache():
+    with _cache_lock:
+        data = dict(_cache)
+    tmp = CACHE_FILE + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump(data, f)
+    os.replace(tmp, CACHE_FILE)
+
+# ---------------------------------------------------------------- OLS
+_tls = threading.local()
+
+def _session():
+    s = getattr(_tls, "s", None)
+    if s is None:
+        s = requests.Session()
+        s.headers.update(HEADERS)
+        _tls.s = s
+    return s
+
+def _slim(doc):
+    syn = doc.get("synonym") or []
+    if isinstance(syn, str):
+        syn = [syn]
+    oid = doc.get("obo_id") or (doc.get("short_form") or "").replace("_", ":", 1)
+    return {
+        "id": oid,
+        "label": doc.get("label") or "",
+        "synonyms": [x for x in syn if x],
+        "ontology": (doc.get("ontology_name") or "").lower(),
+        "defining": bool(doc.get("is_defining_ontology", True)),
+    }
+
+def ols_search(query, onts, retries=4):
+    key = "%s|%s" % (",".join(onts), query.lower())
+    with _cache_lock:
+        if key in _cache:
+            return _cache[key]
     params = {
         "q": query,
-        "ontology": ",".join(ontologies),
-        "rows": rows,
-        "local": "true",  # only terms defined by the ontology, not imports
-        "fieldList": "iri,obo_id,label,synonym,ontology_name",
+        "ontology": ",".join(onts),
+        "rows": 50,
+        "queryFields": "label,synonym",
+        "fieldList": "iri,label,obo_id,short_form,synonym,ontology_name,is_defining_ontology",
+        "obsoletes": "false",
     }
-    if exact:
-        params["exact"] = "true"
-    url = OLS_SEARCH + "?" + urllib.parse.urlencode(params)
-    req = urllib.request.Request(url, headers={"Accept": "application/json"})
-    last_error = None
-    for attempt in range(3):
+    last = None
+    for attempt in range(retries):
         try:
-            with urllib.request.urlopen(req, timeout=30) as resp:
-                return json.load(resp).get("response", {}).get("docs", [])
-        except (urllib.error.URLError, TimeoutError, OSError, ValueError) as exc:
-            last_error = exc
-            time.sleep(1 + attempt)
-    raise OLSError(f"OLS request failed for '{query}': {last_error}")
+            r = _session().get(OLS_SEARCH, params=params, timeout=30)
+            if r.status_code == 200:
+                docs = [_slim(d) for d in r.json().get("response", {}).get("docs", [])]
+                docs = [d for d in docs if d["id"] and d["label"]]
+                with _cache_lock:
+                    _cache[key] = docs
+                return docs
+            last = "HTTP %d" % r.status_code
+            if r.status_code not in (429, 500, 502, 503, 504):
+                break
+        except (requests.RequestException, ValueError) as e:
+            last = type(e).__name__
+        time.sleep(2 ** attempt)
+    raise RuntimeError(last or "unknown error")
 
+def match_docs(term, docs, onts, fuzzy, cutoff):
+    b, f = norm_basic(term), norm_full(term)
 
-def norm(text):
-    return " ".join((text or "").lower().split())
+    def rank(d):  # defining ontology first, then user's ontology order
+        o = d["ontology"]
+        return (0 if d["defining"] else 1, onts.index(o) if o in onts else len(onts))
 
-
-def as_list(value):
-    if not value:
-        return []
-    return value if isinstance(value, list) else [value]
-
-
-def doc_to_hit(doc, status, score=None):
-    return {
-        "status": status,
-        "id": doc.get("obo_id") or doc.get("iri", ""),
-        "label": doc.get("label", "") or "",
-        "synonyms": "; ".join(as_list(doc.get("synonym"))),
-        "ontology": doc.get("ontology_name", "") or "",
-        "score": "" if score is None else f"{score:.2f}",
-    }
-
-
-def empty_hit(status, note=""):
-    return {"status": status, "id": "", "label": "", "synonyms": "",
-            "ontology": "", "score": "", "note": note}
-
-
-def exact_in_docs(target, docs):
-    """Exact label first, then exact synonym, within one result list."""
+    docs = sorted(docs, key=rank)
     for d in docs:
-        if norm(d.get("label")) == target:
-            return doc_to_hit(d, "matched", 1.0)
+        if norm_basic(d["label"]) == b:
+            return d, "exact", 1.0
     for d in docs:
-        if target in [norm(s) for s in as_list(d.get("synonym"))]:
-            return doc_to_hit(d, "synonym", 1.0)
-    return None
-
-
-def exact_lookup(term, ontologies):
-    """Exact label / synonym, one ontology at a time so the order given on
-    the terminal is the priority order. Returns a hit or None."""
-    target = norm(term)
-    for ont in ontologies:
-        hit = exact_in_docs(target, ols_search(term.strip(), [ont], exact=True))
-        if hit:
-            return hit
-        time.sleep(REQUEST_PAUSE)
-    return None
-
-
-def fuzzy_lookup(term, ontologies):
-    """Closest candidate across all ontologies. Returns a hit or None."""
-    target = norm(term)
-    docs = ols_search(term.strip(), ontologies, exact=False)
-    # OLS exact search can miss on case/spacing; catch that here
-    hit = exact_in_docs(target, docs)
-    if hit:
-        return hit
-    rank = {o: n for n, o in enumerate(ontologies)}
-    best, best_key = None, None
+        if norm_full(d["label"]) == f:
+            return d, "normalized", 1.0
     for d in docs:
-        names = [d.get("label") or ""] + as_list(d.get("synonym"))
-        score = max(difflib.SequenceMatcher(None, target, norm(n)).ratio() for n in names)
-        # higher score wins; ties go to the higher-priority ontology
-        key = (score, -rank.get(d.get("ontology_name", ""), len(rank)))
-        if best_key is None or key > best_key:
-            best, best_key = d, key
-    if best is not None and best_key[0] >= FUZZY_CUTOFF:
-        return doc_to_hit(best, "fuzzy", best_key[0])
-    return None
+        if any(norm_full(s) == f for s in d["synonyms"]):
+            return d, "synonym", 1.0
+    if fuzzy:
+        best, score = None, 0.0
+        for d in docs:
+            for cand in [d["label"]] + d["synonyms"]:
+                sc = SequenceMatcher(None, f, norm_full(cand)).ratio()
+                if sc > score + 1e-9:
+                    best, score = d, sc
+        if best and score >= cutoff:
+            return best, "fuzzy", score
+    return None, None, 0.0
 
-
-def split_term(term):
-    """'Breast & Ovarian Cancer' -> ['Breast Cancer', 'Ovarian Cancer'].
-
-    Splits on SPLIT_PATTERN. When an earlier part is a single word and the
-    last part has several, the last part's trailing words are shared:
-    'Breast' + 'Ovarian Cancer' -> 'Breast Cancer'.
-    """
-    parts = [p.strip() for p in re.split(SPLIT_PATTERN, term, flags=re.IGNORECASE) if p.strip()]
-    if len(parts) < 2:
-        return parts
-    last_words = parts[-1].split()
-    if len(last_words) >= 2:
-        tail = " ".join(last_words[1:])
-        parts = [p + " " + tail if len(p.split()) == 1 else p for p in parts[:-1]] + [parts[-1]]
-    # drop duplicates, keep order
-    seen, out = set(), []
-    for p in parts:
-        if norm(p) not in seen:
-            seen.add(norm(p))
-            out.append(p)
+# ---------------------------------------------------------------- loaders
+def load_mappings(path):
+    if not path:
+        return {}
+    if not os.path.exists(path):
+        sys.exit("ERROR: mappings file not found: %s" % path)
+    df = pd.read_csv(path, dtype=str, keep_default_na=False, encoding="utf-8-sig")
+    lc = {c.lower().strip(): c for c in df.columns}
+    for need in ("input_term", "id"):
+        if need not in lc:
+            sys.exit("ERROR: mappings file needs columns type,input_term,id,label")
+    out = {}
+    for _, row in df.iterrows():
+        term = row[lc["input_term"]].strip()
+        if not term:
+            continue
+        kind = row[lc["type"]].strip().lower() if "type" in lc else ""
+        kind = kind if kind in ("phenotype", "ethnicity") else "any"
+        label = row[lc["label"]].strip() if "label" in lc else ""
+        out[(kind, norm_basic(term))] = (row[lc["id"]].strip(), label)
+    print("  Loaded %d manual mappings" % len(out))
     return out
 
+def load_gwas(arg):
+    if not arg or arg.lower() in ("off", "none", "no"):
+        return {}
+    path = arg
+    if arg.lower() == "auto":
+        path = GWAS_FILE
+        if not os.path.exists(path) or os.path.getsize(path) < 1000:
+            print("  Downloading GWAS Catalog trait mappings ...")
+            ok = False
+            for url in GWAS_URLS:
+                try:
+                    r = requests.get(url, timeout=180, headers={"User-Agent": HEADERS["User-Agent"]})
+                    head = r.content[:3000].decode("utf-8", "ignore").lower()
+                    if r.status_code == 200 and "efo uri" in head:
+                        tmp = path + ".part"
+                        with open(tmp, "wb") as f:
+                            f.write(r.content)
+                        os.replace(tmp, path)   # never leaves a half-written file
+                        ok = True
+                        break
+                    print("    %s -> not a valid mappings file (HTTP %s)" % (url, r.status_code))
+                except Exception as e:
+                    print("    %s -> failed (%s)" % (url, type(e).__name__))
+            if not ok:
+                print("  WARNING: GWAS mappings download failed; continuing without them.")
+                return {}
+    elif not os.path.exists(path):
+        print("  WARNING: GWAS file not found: %s; continuing without it." % path)
+        return {}
 
-def resolve_parts(parts, ontologies, fuzzy):
-    hits, failed = [], []
-    for part in parts:
-        hit = exact_lookup(part, ontologies)
-        if hit is None and fuzzy:
-            hit = fuzzy_lookup(part, ontologies)
-        if hit is None:
-            failed.append(part)
-        else:
-            hits.append(hit)
-    note = "split into: " + " | ".join(parts)
-    if failed:
-        # don't write a partial answer; leave it for manual mapping
-        return empty_hit("unmatched", note + "; no match for: " + " | ".join(failed))
-    scores = [float(h["score"]) for h in hits if h["score"]]
-    ontologies_used = []
-    for h in hits:
-        if h["ontology"] not in ontologies_used:
-            ontologies_used.append(h["ontology"])
-    return {
-        "status": "split",
-        "id": MULTI_SEPARATOR.join(h["id"] for h in hits),
-        "label": MULTI_SEPARATOR.join(h["label"] for h in hits),
-        "synonyms": "",
-        "ontology": MULTI_SEPARATOR.join(ontologies_used),
-        "score": f"{min(scores):.2f}" if scores else "",
-        "note": note + " (" + ", ".join(f"{p} -> {h['status']}" for p, h in zip(parts, hits)) + ")",
-    }
-
-
-def resolve_term(term, ontologies, fuzzy=True, split=True):
-    if not norm(term):
-        return empty_hit("empty")
     try:
-        # 1+2. exact label / synonym on the whole term
-        hit = exact_lookup(term, ontologies)
-        if hit:
-            return hit
-        # 3. combined term ("A & B Cancer"): resolve each part
-        if split:
-            parts = split_term(term)
-            if len(parts) > 1:
-                return resolve_parts(parts, ontologies, fuzzy)
-        # 4. fuzzy candidate on the whole term
-        if fuzzy:
-            hit = fuzzy_lookup(term, ontologies)
-            if hit:
-                return hit
-    except OLSError as exc:
-        return empty_hit("error", str(exc))
-    return empty_hit("unmatched")
+        df = pd.read_csv(path, sep="\t", dtype=str, keep_default_na=False, on_bad_lines="skip")
+    except Exception as e:
+        print("  WARNING: could not read GWAS file (%s); continuing without it." % e)
+        return {}
+    lc = {c.lower().strip(): c for c in df.columns}
+    tcol = lc.get("disease trait") or lc.get("reported trait")
+    ucol = lc.get("efo uri")
+    lcol = lc.get("efo term")
+    if not tcol or not ucol:
+        print("  WARNING: unexpected GWAS file columns: %s" % list(df.columns))
+        return {}
 
-
-# -------------------------------------------------------------- mappings
-def load_mappings(path):
-    """Read a mapping CSV: type, input_term, id, label (extra columns ignored).
-
-    The _terms_ review file has these columns, so rows can be copied straight
-    from it. Leave 'type' empty (or '*') to apply to every column type.
-    Returns {(type, normalised term): (id, label)}.
-    """
-    mappings = {}
-    with open(path, newline="", encoding="utf-8-sig") as fh:
-        reader = csv.DictReader(fh)
-        fields = {(f or "").strip().lower(): f for f in (reader.fieldnames or [])}
-        for need in ("input_term", "id"):
-            if need not in fields:
-                sys.exit(f"Mapping file {path} needs columns: type, input_term, id, label")
-        for row in reader:
-            get = lambda k: (row.get(fields.get(k, ""), "") or "").strip()
-            term, code = get("input_term"), get("id")
-            if not term or not code:
-                continue
-            kind = get("type").lower() or "*"
-            mappings[(kind, norm(term))] = (code, get("label"))
-    return mappings
-
-
-def mapped_hit(mappings, kind, term):
-    found = mappings.get((kind, norm(term))) or mappings.get(("*", norm(term)))
-    if not found:
-        return None
-    code, label = found
-    return {"status": "mapped", "id": code, "label": label, "synonyms": "",
-            "ontology": "mapping file", "score": "", "note": ""}
-
-
-# ------------------------------------------------------------------ main
-def parse_ontology_choice(kind, value):
-    """'mondo,doid' -> ['mondo', 'doid'], checked against ALLOWED_ONTOLOGIES."""
-    if value is None:
-        return list(DEFAULT_ONTOLOGIES[kind])
-    allowed = ALLOWED_ONTOLOGIES[kind]
-    chosen = []
-    for raw in value.split(","):
-        ont = raw.strip().lower()
-        if not ont:
+    gw = defaultdict(list)
+    for _, row in df.iterrows():
+        trait = row[tcol].strip()
+        uris = [u.strip() for u in row[ucol].split(",") if u.strip()]
+        if not trait or not uris:
             continue
-        ont = ONTOLOGY_ALIASES.get(ont, ont)
-        if ont not in allowed:
-            sys.exit(f"--{kind}: '{raw.strip()}' is not allowed. Choose from: {', '.join(allowed)}")
-        if ont not in chosen:
-            chosen.append(ont)
-    if not chosen:
-        sys.exit(f"--{kind} needs at least one of: {', '.join(allowed)}")
-    return chosen
+        labels = [x.strip() for x in row[lcol].split(",")] if lcol else []
+        if len(labels) != len(uris):
+            labels = [row[lcol].strip() if lcol else ""] * len(uris)
+        for uri, lab in zip(uris, labels):
+            pair = (uri_to_id(uri), lab)
+            for key in {norm_basic(trait), norm_full(trait)}:
+                if pair not in gw[key]:
+                    gw[key].append(pair)
+    print("  Loaded GWAS mappings: %d traits" % len(gw))
+    return dict(gw)
 
+# ---------------------------------------------------------------- input helpers
+def find_input(name):
+    for p in (name, os.path.join(SCRIPT_DIR, name)):
+        if os.path.exists(p):
+            return p
+    sys.exit("ERROR: input file not found: %s" % name)
 
-def ontology_help(kind):
-    allowed = ALLOWED_ONTOLOGIES[kind]
-    default = ",".join(DEFAULT_ONTOLOGIES[kind])
-    if len(allowed) == 1:
-        return f"ontology for {kind} columns (only option: {allowed[0]})"
-    return (f"ontologies for {kind} columns: one of {', '.join(allowed)}, or two separated "
-            f"by a comma (first one has priority). Default: {default}")
+def read_table(path, sheet=None):
+    ext = os.path.splitext(path)[1].lower()
+    if ext in (".xlsx", ".xlsm", ".xls"):
+        df = pd.read_excel(path, sheet_name=sheet if sheet else 0, dtype=str)
+        return df.fillna("")
+    sep = "\t" if ext in (".tsv", ".txt") else ","
+    for enc in ("utf-8-sig", "latin-1"):
+        try:
+            return pd.read_csv(path, sep=sep, dtype=str, keep_default_na=False, encoding=enc)
+        except UnicodeDecodeError:
+            continue
+    sys.exit("ERROR: could not decode %s" % path)
 
+def parse_ontology_args(items):
+    onts = {k: list(v) for k, v in DEFAULT_ONTS.items()}
+    for item in items or []:
+        if "=" not in item:
+            sys.exit("ERROR: --ontology must look like phenotype=efo,hp")
+        kind, vals = item.split("=", 1)
+        kind = kind.strip().lower()
+        if kind not in onts:
+            sys.exit("ERROR: --ontology type must be 'phenotype' or 'ethnicity'")
+        onts[kind] = [v.strip().lower() for v in vals.split(",") if v.strip()]
+    return onts
 
+def pick_cols(df, explicit, regex):
+    if explicit:
+        cols = [c.strip() for c in explicit.split(",") if c.strip()]
+        missing = [c for c in cols if c not in df.columns]
+        if missing:
+            sys.exit("ERROR: column(s) not found: %s\nAvailable: %s" % (missing, list(df.columns)))
+        return cols
+    return [c for c in df.columns
+            if not str(c).endswith(SUFFIXES)
+            and regex.search(str(c).lower().replace("_", " "))]
+
+# ---------------------------------------------------------------- resolver
+def gwas_lookup(term, gwas):
+    hits = gwas.get(norm_basic(term)) or gwas.get(norm_full(term))
+    if not hits:
+        return None
+    ids = "; ".join(h[0] for h in hits)
+    labels = "; ".join(h[1] for h in hits)
+    return ids, labels, ("gwas" if len(hits) == 1 else "gwas_multi")
+
+def ols_docs(term, onts):
+    """OLS search on the term and its normalised form; de-duplicated docs."""
+    queries = [term.strip()]
+    if norm_full(term) and norm_full(term) != norm_basic(term):
+        queries.append(norm_full(term))
+    docs, seen = [], set()
+    for q in queries:
+        for d in ols_search(q, onts):
+            if d["id"] not in seen:
+                seen.add(d["id"])
+                docs.append(d)
+    return docs
+
+def resolve_term(kind, term, onts, manual, gwas, fuzzy, cutoff, rescue=True):
+    """Returns (id, label, status, note)."""
+    k = norm_basic(term)
+    for key in ((kind, k), ("any", k)):
+        if key in manual:
+            mid, mlabel = manual[key]
+            return mid, mlabel, "mapped", "manual"
+
+    # NEW: pharmacogenomic sentences are not ontology terms; tag them, keep the drug
+    if kind == "phenotype" and PGX_RE.search(term):
+        m = DRUG_RE.search(term)
+        return "", "", "pgx_statement", ("drug=" + m.group(1).lower()) if m else ""
+
+    if kind == "phenotype" and gwas:
+        g = gwas_lookup(term, gwas)
+        if g:
+            return g[0], g[1], g[2], ""
+
+    try:
+        docs = ols_docs(term, onts[kind])
+    except Exception as e:
+        return "", "", "error", str(e)
+
+    # strict match on the original term
+    d, status, _ = match_docs(term, docs, onts[kind], False, cutoff)
+    if d:
+        return d["id"], d["label"], status, ""
+
+    # MeSH-style rewrites, strict matching only (never fuzzy)
+    if rescue and kind == "phenotype":
+        for alt in mesh_candidates(term):
+            if gwas:
+                g = gwas_lookup(alt, gwas)
+                if g:
+                    return g[0], g[1], "rescued", "via '%s' (%s)" % (alt, g[2])
+            try:
+                alt_docs = ols_docs(alt, onts[kind])
+            except Exception:
+                continue
+            d, st, _ = match_docs(alt, alt_docs, onts[kind], False, cutoff)
+            if d:
+                return d["id"], d["label"], "rescued", "via '%s' (%s)" % (alt, st)
+
+    # fuzzy on the original term, last resort
+    if fuzzy:
+        d, status, score = match_docs(term, docs, onts[kind], True, cutoff)
+        if d:
+            return d["id"], d["label"], status, "score=%.2f" % score
+    return "", "", "unmatched", ""
+
+def split_cell(value, sep):
+    value = str(value).strip()
+    if norm_basic(value) in EMPTY_VALUES:
+        return []
+    if sep:
+        return [t.strip() for t in value.split(sep)
+                if t.strip() and norm_basic(t) not in EMPTY_VALUES]
+    return [value]
+
+# ---------------------------------------------------------------- main
 def main():
-    ap = argparse.ArgumentParser(description="Resolve drug/phenotype/disease/ancestry terms via EBI OLS4.")
-    ap.add_argument("input", help="file name (looked up in samples/) or a path")
-    ap.add_argument("--no-fuzzy", action="store_true", help="exact label/synonym matching only")
-    ap.add_argument("--overwrite", action="store_true",
-                    help="replace existing _onto_code/_onto_term values (cleared if no match)")
-    for kind in ALLOWED_ONTOLOGIES:
-        ap.add_argument(f"--{kind}", metavar="ONT[,ONT]", help=ontology_help(kind))
-    ap.add_argument("--column", action="append", metavar="NAME=TYPE",
-                    help="use this column as TYPE (drug, phenotype, disease, ancestry) "
-                         "instead of auto-detection, e.g. 'Dx=disease' (repeatable)")
-    ap.add_argument("--map", metavar="FILE",
-                    help="mapping CSV (type,input_term,id,label) applied before OLS. "
-                         f"Default: {DEFAULT_MAPPING_FILE.name} next to this script, if it exists")
-    ap.add_argument("--no-map", action="store_true", help="ignore the mapping file")
-    ap.add_argument("--no-split", action="store_true",
-                    help="don't split combined terms like 'Breast & Ovarian Cancer'")
-    ap.add_argument("--into", action="append", metavar="NAME=PREFIX",
-                    help="write results for column NAME into PREFIX_onto_code / PREFIX_onto_term, "
-                         "e.g. 'Phenotype=Clinical' (repeatable)")
+    ap = argparse.ArgumentParser(description="Resolve phenotype/ethnicity terms via OLS4.")
+    ap.add_argument("file")
+    ap.add_argument("--ontology", action="append",
+                    help="e.g. phenotype=efo,hp,mondo  (repeatable)")
+    ap.add_argument("--mappings", help="CSV with type,input_term,id,label")
+    ap.add_argument("--gwas", default=None,
+                    help="'auto', 'off', or path to gwas-catalog-trait-mappings.tsv")
+    ap.add_argument("--no-fuzzy", action="store_true")
+    ap.add_argument("--no-rescue", action="store_true",
+                    help="disable MeSH-style rewrites")
+    ap.add_argument("--fuzzy-cutoff", type=float, default=0.88,
+                    help="0-1, higher = stricter (default 0.88)")
+    ap.add_argument("--pheno-cols", help="comma-separated phenotype column names")
+    ap.add_argument("--eth-cols", help="comma-separated ethnicity column names")
+    ap.add_argument("--split", default=None,
+                    help="split cells with several terms, e.g. --split ';'")
+    # NEW
+    ap.add_argument("--eth-split", default=None,
+                    help="separator for ethnicity cells only, e.g. --eth-split ','")
+    ap.add_argument("--sheet", default=None, help="Excel sheet name (default: first)")
+    ap.add_argument("--workers", type=int, default=4, help="parallel OLS requests (default 4)")
+    ap.add_argument("--outdir", default="output")
     args = ap.parse_args()
 
-    input_path = resolve_input_path(args.input)
-    ontologies = {kind: parse_ontology_choice(kind, getattr(args, kind)) for kind in ALLOWED_ONTOLOGIES}
-    header, rows = read_table(input_path)
-    is_xlsx = input_path.suffix.lower() == ".xlsx"
+    path = find_input(args.file)
+    print("Reading %s" % path)
+    df = read_table(path, args.sheet)
+    print("  %d rows, %d columns" % (len(df), len(df.columns)))
 
-    if args.column:
-        columns = columns_from_args(header, args.column, ontologies)
+    onts = parse_ontology_args(args.ontology)
+    fuzzy = not args.no_fuzzy
+    rescue = not args.no_rescue
+
+    pcols = pick_cols(df, args.pheno_cols, PHENO_RE)
+    ecols = [c for c in pick_cols(df, args.eth_cols, ETH_RE) if c not in pcols]
+    if not pcols and not ecols:
+        sys.exit("ERROR: no phenotype/ethnicity columns detected.\n"
+                 "Use --pheno-cols / --eth-cols. Available: %s" % list(df.columns))
+    print("  Phenotype columns: %s" % (pcols or "none"))
+    print("  Ethnicity columns: %s" % (ecols or "none"))
+    print("  Ontologies: phenotype=%s ethnicity=%s" %
+          (",".join(onts["phenotype"]), ",".join(onts["ethnicity"])))
+    print("  MeSH rescue: %s   Fuzzy: %s" % ("on" if rescue else "off", "on" if fuzzy else "off"))
+    print("  Split: phenotype=%r ethnicity=%r" % (args.split, args.eth_split))
+    cols = [(c, "phenotype") for c in pcols] + [(c, "ethnicity") for c in ecols]
+
+    def sep_for(kind):  # NEW
+        return args.eth_split if kind == "ethnicity" else args.split
+
+    manual = load_mappings(args.mappings)
+    gwas = load_gwas(args.gwas)
+    load_cache()
+
+    # Make sure output columns exist right after each source column.
+    # Uses _onto_code / _onto_term (Gen2Phen convention) — if they already
+    # exist in the file they are filled in place; if not they are created.
+    for c, _ in cols:
+        pos = list(df.columns).index(c)
+        for j, suffix in enumerate(SUFFIXES):
+            name = c + suffix
+            if name not in df.columns:
+                df.insert(pos + 1 + j, name, "")
+
+    # collect unique terms
+    counts = Counter()
+    for c, kind in cols:
+        for v in df[c]:
+            for t in split_cell(v, sep_for(kind)):
+                counts[(kind, t)] += 1
+    print("Resolving %d unique terms ..." % len(counts))
+
+    results = {}
+    try:
+        with ThreadPoolExecutor(max_workers=max(1, args.workers)) as ex:
+            futs = {ex.submit(resolve_term, kind, t, onts, manual, gwas, fuzzy,
+                              args.fuzzy_cutoff, rescue): (kind, t) for kind, t in counts}
+            for i, fut in enumerate(as_completed(futs), 1):
+                results[futs[fut]] = fut.result()
+                if i % 25 == 0 or i == len(futs):
+                    print("  %d/%d" % (i, len(futs)), flush=True)
+                if i % 200 == 0:
+                    save_cache()
+    except KeyboardInterrupt:
+        save_cache()
+        sys.exit("\nInterrupted. Cache saved; re-run to continue where you left off.")
+    save_cache()
+
+    # fill output columns
+    for c, kind in cols:
+        ids, labels, stats = [], [], []
+        for v in df[c]:
+            terms = split_cell(v, sep_for(kind))
+            res = [results[(kind, t)] for t in terms]
+            ids.append(" | ".join(r[0] for r in res))
+            labels.append(" | ".join(r[1] for r in res))
+            stats.append(" | ".join(r[2] for r in res))
+        df[c + SUFFIXES[0]] = ids
+        df[c + SUFFIXES[1]] = labels
+        df[c + SUFFIXES[2]] = stats
+
+    # write outputs
+    os.makedirs(args.outdir, exist_ok=True)
+    stem, ext = os.path.splitext(os.path.basename(path))
+    if ext.lower() in (".xlsx", ".xlsm", ".xls"):
+        out = os.path.join(args.outdir, stem + "_resolved.xlsx")
+        df.to_excel(out, index=False)
     else:
-        columns = detect_columns(header)
-    if not columns:
-        sys.exit("No drug/phenotype/disease/ancestry columns detected from the header names. "
-                 "Rename the headers or use --column NAME=TYPE.")
-    mappings = {}
-    if not args.no_map:
-        map_path = Path(args.map).expanduser() if args.map else DEFAULT_MAPPING_FILE
-        if args.map and not map_path.is_file():
-            sys.exit(f"Mapping file not found: {map_path}")
-        if map_path.is_file():
-            mappings = load_mappings(map_path)
-            print(f"Mapping file: {map_path} ({len(mappings)} entries)")
+        out = os.path.join(args.outdir, stem + "_resolved.csv")
+        df.to_csv(out, index=False)
 
-    explicit_prefixes = parse_into(header, args.into)
-    prefixes = {}
-    for i in sorted(columns):
-        prefixes[i] = explicit_prefixes.get(i) or output_prefix(header, header[i])
-    used = {}
-    for i, p in prefixes.items():
-        if p.lower() in used:
-            sys.exit(f"Columns '{header[used[p.lower()]]}' and '{header[i]}' would both write to "
-                     f"{p}_onto_code / {p}_onto_term. Use --into to separate them.")
-        used[p.lower()] = i
+    rows = [{"type": k, "input_term": t, "id": r[0], "label": r[1],
+             "status": r[2], "note": r[3], "occurrences": counts[(k, t)]}
+            for (k, t), r in results.items()]
+    terms_df = pd.DataFrame(rows, columns=["type", "input_term", "id", "label",
+                                           "status", "note", "occurrences"])
+    terms_df = terms_df.sort_values(["status", "type", "input_term"])
+    terms_out = os.path.join(args.outdir, stem + "_terms.csv")
+    terms_df.to_csv(terms_out, index=False)
+    review = terms_df[terms_df["status"].isin(REVIEW_STATUSES)]
+    review_out = os.path.join(args.outdir, stem + "_review.csv")
+    review.to_csv(review_out, index=False)
 
-    print("Detected columns:")
-    for i, kind in sorted(columns.items()):
-        print(f"  [{kind}] {header[i]} -> {', '.join(ontologies[kind]).upper()}"
-              f"  => {prefixes[i]}_onto_code / {prefixes[i]}_onto_term")
-
-    # add output columns (or reuse them if they already exist)
-    new_header = list(header)
-    code_idx, term_idx = {}, {}
-    for i in sorted(columns):
-        name = prefixes[i]
-        for suffix, store in (("_onto_code", code_idx), ("_onto_term", term_idx)):
-            col = find_header(new_header, name + suffix)
-            if col is not None:
-                store[i] = col
-            else:
-                new_header.append(name + suffix)
-                store[i] = len(new_header) - 1
-    width = len(new_header)
-    blank = None if is_xlsx else ""
-    out_rows = [r + [blank] * (width - len(r)) for r in rows]
-
-    cache = {}   # (kind, normalised term) -> hit
-    review = {}  # (kind, normalised term) -> (first spelling seen, hit)
-    missing = {}  # column name -> number of NA-style cells skipped
-    for r in out_rows:
-        for i, kind in columns.items():
-            term = cell_text(r[i])
-            if not term:
-                continue
-            if norm(term) in MISSING_VALUES:
-                missing[header[i]] = missing.get(header[i], 0) + 1
-                continue
-            has_values = cell_text(r[code_idx[i]]) and cell_text(r[term_idx[i]])
-            if has_values and not args.overwrite:
-                continue  # keep manual / existing values
-            key = (kind, norm(term))
-            if key not in cache:
-                hit = mapped_hit(mappings, kind, term)
-                if hit is None:
-                    print(f"  resolving ({kind}): {term}")
-                    hit = resolve_term(term, ontologies[kind], fuzzy=not args.no_fuzzy,
-                                       split=not args.no_split)
-                cache[key] = hit
-                review[key] = (term, cache[key])
-                time.sleep(REQUEST_PAUSE)
-            hit = cache[key]
-            if hit["status"] in HIT_STATUSES:
-                r[code_idx[i]] = hit["id"]
-                r[term_idx[i]] = hit["label"]
-            elif hit["status"] == "unmatched":
-                # with --overwrite, don't leave a stale code from an earlier run
-                r[code_idx[i]] = blank
-                r[term_idx[i]] = blank
-            # "error": leave existing values untouched
-
-    resolved_path, terms_path = build_output_paths(input_path)
-    write_table(input_path, resolved_path, new_header, out_rows)
-
-    with open(terms_path, "w", newline="", encoding="utf-8") as fh:
-        w = csv.writer(fh)
-        w.writerow(["type", "input_term", "status", "score", "ontology", "id", "label", "synonyms", "note"])
-        for key in sorted(review):
-            term, h = review[key]
-            w.writerow([key[0], term, h["status"], h.get("score", ""), h["ontology"],
-                        h["id"], h["label"], h["synonyms"], h.get("note", "")])
-
-    counts = {}
-    for _, h in review.values():
-        counts[h["status"]] = counts.get(h["status"], 0) + 1
-    print("\nSummary:", ", ".join(f"{k}={v}" for k, v in sorted(counts.items())) or "nothing to resolve")
-    for col, n in missing.items():
-        print(f"Skipped {n} empty/NA cell(s) in {col}")
-    if counts.get("error"):
-        print(f"WARNING: {counts['error']} term(s) could not be looked up (network/OLS error). "
-              "Re-run later; their cells were left unchanged.")
-    print(f"Resolved file: {resolved_path}")
-    print(f"Review table:  {terms_path}")
-
+    # summary
+    print("\nSummary (unique terms):")
+    for s, n in Counter(r[2] for r in results.values()).most_common():
+        print("  %-13s %d" % (s, n))
+    print("\nWrote:")
+    print("  %s   (your file + ontology columns)" % out)
+    print("  %s   (every unique term)" % terms_out)
+    print("  %s   (%d terms to check)" % (review_out, len(review)))
+    if (terms_df["status"] == "error").any():
+        print("\nSome lookups failed (network/OLS). Re-run; cached results are reused.")
 
 if __name__ == "__main__":
     main()

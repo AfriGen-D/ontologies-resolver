@@ -1,0 +1,7 @@
+type,input_term,id,label,status,note,occurrences
+ethnicity,Jewish Israeli,HANCESTRO:0588,Jewish Israeli,exact,,1
+phenotype,Atherosclerosis,MONDO:0005311,atherosclerosis,exact,,34
+phenotype,Myocardial infarction,EFO:0000612,myocardial infarction,gwas,,9
+phenotype,Ischemic Stroke,EFO:0000712; HP:0002140,stroke; Ischemic stroke,gwas_multi,,1
+phenotype,Ischemic stroke,EFO:0000712; HP:0002140,stroke; Ischemic stroke,gwas_multi,,46
+phenotype,CVDs,,,unmatched,,30
