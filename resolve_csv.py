@@ -2,15 +2,16 @@
 """
 resolve_csv.py - resolve phenotype/trait, ethnicity and drug terms to ontology IDs.
 
+Only the ontologies chosen with --ontology are searched.
+
 Resolution order per term:
   1. --mappings file (your manual fixes)      status: mapped
   -  pharmacogenomic sentences (not terms)    status: pgx_statement (note: drug=...)
-  2. GWAS Catalog trait->EFO mappings         status: gwas  (gwas_multi = several IDs, review)
-  3. OLS4 exact label match                   status: exact
-  4. OLS4 match after normalisation           status: normalized
-  5. OLS4 synonym match                       status: synonym
-  6. MeSH-style rewrites (GWAS/OLS, strict)   status: rescued <- quick check
-  7. OLS4 fuzzy match (if enabled)            status: fuzzy   <- review these
+  2. OLS4 exact label match                   status: exact
+  3. OLS4 match after normalisation           status: normalized
+  4. OLS4 synonym match                       status: synonym
+  5. MeSH-style rewrites (OLS, strict)        status: rescued <- quick check
+  6. OLS4 fuzzy match (if enabled)            status: fuzzy   <- review these
   otherwise                                   status: unmatched / error
 
 Output columns (Gen2Phen convention):
@@ -25,10 +26,10 @@ formula, format and sheet is left exactly as it was.
 Rows whose output cells are already filled are kept unless --overwrite.
 
 Examples:
-  python3 resolve_csv.py file.xlsx --gwas auto
-  python3 resolve_csv.py file.csv --gwas auto --eth-split ','
-  python3 resolve_csv.py file.xlsx --gwas auto --mappings fixes.csv \
-      --ontology phenotype=efo,hp,mondo,doid --ontology ethnicity=hancestro,afpo
+  python3 resolve_csv.py file.xlsx --pheno-cols "Phenotype" --eth-cols "Ethnicity"
+  python3 resolve_csv.py file.csv --eth-split ','
+  python3 resolve_csv.py file.xlsx --mappings fixes.csv \
+      --ontology phenotype=mondo,doid --ontology ethnicity=afpo
   python3 resolve_csv.py file.csv --no-fuzzy --no-rescue --pheno-cols "Trait" --eth-cols "Ancestry"
 """
 import warnings
@@ -41,7 +42,7 @@ import re
 import sys
 import threading
 import time
-from collections import defaultdict, Counter
+from collections import Counter
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from difflib import SequenceMatcher
 
@@ -54,11 +55,6 @@ except ImportError as e:
 # ---------------------------------------------------------------- settings
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 OLS_SEARCH = "https://www.ebi.ac.uk/ols4/api/search"
-GWAS_FILE = os.path.join(SCRIPT_DIR, "gwas-catalog-trait-mappings.tsv")
-GWAS_URLS = [
-    "https://ftp.ebi.ac.uk/pub/databases/gwas/releases/latest/gwas-catalog-trait-mappings.tsv",
-    "https://www.ebi.ac.uk/gwas/api/search/downloads/trait_mappings",
-]
 CACHE_FILE = os.path.join(SCRIPT_DIR, ".ols_cache_v3.json")
 DEFAULT_ONTS = {
     "phenotype": ["efo", "mondo", "hp", "doid"],
@@ -82,7 +78,7 @@ CODE_SUFFIX, TERM_SUFFIX, STATUS_SUFFIX = SUFFIXES
 EMPTY_VALUES = {"", "na", "n/a", "n.a.", "nan", "none", "null", "nil", "-", "--", "#n/a",
                 "nr", "not reported", "unknown", "not available", "not applicable"}
 HEADERS = {"Accept": "application/json", "User-Agent": "resolve_csv.py"}
-REVIEW_STATUSES = {"fuzzy", "gwas_multi", "rescued", "unmatched", "error"}
+REVIEW_STATUSES = {"fuzzy", "rescued", "unmatched", "error"}
 EXCEL_EXT = (".xlsx", ".xlsm")
 
 # ---------------------------------------------------------------- text helpers
@@ -96,11 +92,6 @@ def norm_full(s):
     s = re.sub(r"[\u2010-\u2015]", "-", s)
     s = re.sub(r"[^\w\s]", " ", s)
     return re.sub(r"\s+", " ", s).strip()
-
-def uri_to_id(uri):
-    """http://www.ebi.ac.uk/efo/EFO_0004340 -> EFO:0004340"""
-    last = uri.strip().rstrip("/").rsplit("/", 1)[-1].split("#")[-1]
-    return last.replace("_", ":", 1) if "_" in last else last
 
 # ---------------------------------------------------------------- MeSH rewrites
 MESH_SWAPS = [
@@ -277,66 +268,6 @@ def load_mappings(path):
     print("  Loaded %d manual mappings" % len(out))
     return out
 
-def load_gwas(arg):
-    if not arg or arg.lower() in ("off", "none", "no"):
-        return {}
-    path = arg
-    if arg.lower() == "auto":
-        path = GWAS_FILE
-        if not os.path.exists(path) or os.path.getsize(path) < 1000:
-            print("  Downloading GWAS Catalog trait mappings ...")
-            ok = False
-            for url in GWAS_URLS:
-                try:
-                    r = requests.get(url, timeout=180, headers={"User-Agent": HEADERS["User-Agent"]})
-                    head = r.content[:3000].decode("utf-8", "ignore").lower()
-                    if r.status_code == 200 and "efo uri" in head:
-                        tmp = path + ".part"
-                        with open(tmp, "wb") as f:
-                            f.write(r.content)
-                        os.replace(tmp, path)   # never leaves a half-written file
-                        ok = True
-                        break
-                    print("    %s -> not a valid mappings file (HTTP %s)" % (url, r.status_code))
-                except Exception as e:
-                    print("    %s -> failed (%s)" % (url, type(e).__name__))
-            if not ok:
-                print("  WARNING: GWAS mappings download failed; continuing without them.")
-                return {}
-    elif not os.path.exists(path):
-        print("  WARNING: GWAS file not found: %s; continuing without it." % path)
-        return {}
-
-    try:
-        df = pd.read_csv(path, sep="\t", dtype=str, keep_default_na=False, on_bad_lines="skip")
-    except Exception as e:
-        print("  WARNING: could not read GWAS file (%s); continuing without it." % e)
-        return {}
-    lc = {c.lower().strip(): c for c in df.columns}
-    tcol = lc.get("disease trait") or lc.get("reported trait")
-    ucol = lc.get("efo uri")
-    lcol = lc.get("efo term")
-    if not tcol or not ucol:
-        print("  WARNING: unexpected GWAS file columns: %s" % list(df.columns))
-        return {}
-
-    gw = defaultdict(list)
-    for _, row in df.iterrows():
-        trait = row[tcol].strip()
-        uris = [u.strip() for u in row[ucol].split(",") if u.strip()]
-        if not trait or not uris:
-            continue
-        labels = [x.strip() for x in row[lcol].split(",")] if lcol else []
-        if len(labels) != len(uris):
-            labels = [row[lcol].strip() if lcol else ""] * len(uris)
-        for uri, lab in zip(uris, labels):
-            pair = (uri_to_id(uri), lab)
-            for key in {norm_basic(trait), norm_full(trait)}:
-                if pair not in gw[key]:
-                    gw[key].append(pair)
-    print("  Loaded GWAS mappings: %d traits" % len(gw))
-    return dict(gw)
-
 # ---------------------------------------------------------------- input / output
 def find_input(name):
     for p in (name, os.path.join(SCRIPT_DIR, name)):
@@ -451,14 +382,6 @@ def pick_cols(df, explicit, regex):
             and regex.search(str(c).lower().replace("_", " "))]
 
 # ---------------------------------------------------------------- resolver
-def gwas_lookup(term, gwas):
-    hits = gwas.get(norm_basic(term)) or gwas.get(norm_full(term))
-    if not hits:
-        return None
-    ids = "; ".join(h[0] for h in hits)
-    labels = "; ".join(h[1] for h in hits)
-    return ids, labels, ("gwas" if len(hits) == 1 else "gwas_multi")
-
 def ols_docs(term, onts):
     """OLS search on the term and its normalised form; de-duplicated docs."""
     queries = [term.strip()]
@@ -472,7 +395,7 @@ def ols_docs(term, onts):
                 docs.append(d)
     return docs
 
-def resolve_term(kind, term, onts, manual, gwas, fuzzy, cutoff, rescue=True):
+def resolve_term(kind, term, onts, manual, fuzzy, cutoff, rescue=True):
     """Returns (id, label, status, note)."""
     k = norm_basic(term)
     for key in ((kind, k), ("any", k)):
@@ -484,12 +407,6 @@ def resolve_term(kind, term, onts, manual, gwas, fuzzy, cutoff, rescue=True):
     if kind == "phenotype" and PGX_RE.search(term):
         m = DRUG_RE.search(term)
         return "", "", "pgx_statement", ("drug=" + m.group(1).lower()) if m else ""
-
-    # GWAS Catalog lookup (phenotype only - not useful for drugs or ethnicity)
-    if kind == "phenotype" and gwas:
-        g = gwas_lookup(term, gwas)
-        if g:
-            return g[0], g[1], g[2], ""
 
     try:
         docs = ols_docs(term, onts[kind])
@@ -504,10 +421,6 @@ def resolve_term(kind, term, onts, manual, gwas, fuzzy, cutoff, rescue=True):
     # MeSH-style rewrites (phenotype only - not for drugs or ethnicity)
     if rescue and kind == "phenotype":
         for alt in mesh_candidates(term):
-            if gwas:
-                g = gwas_lookup(alt, gwas)
-                if g:
-                    return g[0], g[1], "rescued", "via '%s' (%s)" % (alt, g[2])
             try:
                 alt_docs = ols_docs(alt, onts[kind])
             except Exception:
@@ -539,8 +452,6 @@ def main():
     ap.add_argument("--ontology", action="append",
                     help="e.g. phenotype=efo,hp,mondo  (repeatable)")
     ap.add_argument("--mappings", help="CSV with type,input_term,id,label")
-    ap.add_argument("--gwas", default=None,
-                    help="'auto', 'off', or path to gwas-catalog-trait-mappings.tsv")
     ap.add_argument("--no-fuzzy", action="store_true")
     ap.add_argument("--no-rescue", action="store_true",
                     help="disable MeSH-style rewrites")
@@ -644,7 +555,6 @@ def main():
     originals = {c: df[c].tolist() for c in source_cols}
 
     manual = load_mappings(args.mappings)
-    gwas = load_gwas(args.gwas)
     load_cache()
 
     # collect unique terms (skipping rows whose results are kept)
@@ -660,7 +570,7 @@ def main():
     results = {}
     try:
         with ThreadPoolExecutor(max_workers=max(1, args.workers)) as ex:
-            futs = {ex.submit(resolve_term, kind, t, onts, manual, gwas, fuzzy,
+            futs = {ex.submit(resolve_term, kind, t, onts, manual, fuzzy,
                               args.fuzzy_cutoff, rescue): (kind, t) for kind, t in counts}
             for i, fut in enumerate(as_completed(futs), 1):
                 results[futs[fut]] = fut.result()

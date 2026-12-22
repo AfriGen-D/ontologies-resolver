@@ -1,6 +1,6 @@
 # gen2phen-resolv — Ontology Resolver
 
-Resolves phenotype, ethnicity and drug terms to ontology IDs using the EBI OLS4 API and the GWAS Catalog.
+Resolves phenotype, ethnicity and drug terms to ontology IDs using the EBI OLS4 API. Only the ontologies you choose with `--ontology` are searched.
 
 Your source columns (`Phenotype`, `Ethnicity`, `Drug_Name` …) are **never changed**. Results go only into the `_onto_code` / `_onto_term` columns.
 
@@ -11,15 +11,14 @@ Each term is matched in this order, stopping at the first hit:
 | Step | Source | Status |
 |---|---|---|
 | 1 | Your mappings file (`--mappings`) | `mapped` |
-| 2 | GWAS Catalog trait mappings (`--gwas auto`) | `gwas` or `gwas_multi` |
-| 3 | OLS4 exact label match | `exact` |
-| 4 | OLS4 normalised match | `normalized` |
-| 5 | OLS4 synonym match | `synonym` |
-| 6 | MeSH-style rewrite → GWAS/OLS strict | `rescued` |
-| 7 | OLS4 fuzzy match | `fuzzy` |
+| 2 | OLS4 exact label match | `exact` |
+| 3 | OLS4 normalised match | `normalized` |
+| 4 | OLS4 synonym match | `synonym` |
+| 5 | MeSH-style rewrite → OLS strict | `rescued` |
+| 6 | OLS4 fuzzy match | `fuzzy` |
 | — | Nothing found | `unmatched` or `error` |
 
-Steps 2 and 6 (GWAS and MeSH rewrites) apply to phenotype columns only. Drug columns go straight to OLS (steps 3–7). Pharmacogenomic sentences (e.g. "is associated with decreased dose of warfarin") are tagged `pgx_statement` and skipped.
+Step 5 (MeSH rewrites) applies to phenotype columns only. Ethnicity and drug columns use steps 1–4 and 6. Pharmacogenomic sentences (e.g. "is associated with decreased dose of warfarin") are tagged `pgx_statement` and skipped.
 
 ## Requirements
 
@@ -37,7 +36,6 @@ gen2phen-resolv/
 ├── README.md
 ├── mappings.csv                        # manual overrides (optional)
 ├── .ols_cache_v3.json                  # OLS cache (auto-created)
-├── gwas-catalog-trait-mappings.tsv     # auto-downloaded with --gwas auto
 ├── samples/                            # input files go here
 └── output/                             # results written here
 ```
@@ -60,7 +58,6 @@ Always use `--pheno-cols` and `--eth-cols` to specify which columns to resolve. 
 
 ```bash
 python3 resolve_csv.py samples/clinphen_cancer_oct_2026.xlsx \
-  --gwas auto \
   --ontology phenotype=mondo,doid \
   --ontology ethnicity=afpo,hancestro \
   --pheno-cols "Phenotype" \
@@ -71,7 +68,6 @@ python3 resolve_csv.py samples/clinphen_cancer_oct_2026.xlsx \
 
 ```bash
 python3 resolve_csv.py samples/clinphen_cvd_oct_2026.xlsx \
-  --gwas auto \
   --ontology phenotype=mondo,doid \
   --ontology ethnicity=afpo,hancestro \
   --pheno-cols "Phenotype" \
@@ -82,7 +78,6 @@ python3 resolve_csv.py samples/clinphen_cvd_oct_2026.xlsx \
 
 ```bash
 python3 resolve_csv.py samples/pharmacogene_data.xlsx \
-  --gwas auto \
   --ontology phenotype=mondo,doid \
   --ontology ethnicity=afpo,hancestro \
   --ontology drug=chebi \
@@ -133,7 +128,6 @@ Check each row:
 
 | Status | What to do |
 |---|---|
-| `gwas_multi` | Multiple IDs returned — pick the right one and add to `mappings.csv` |
 | `unmatched` | No match — fix spelling or add to `mappings.csv` |
 | `rescued` | MeSH rewrite found a match — verify it is correct |
 | `fuzzy` | Best guess — verify every one |
@@ -153,7 +147,6 @@ Then re-run with `--mappings`. Rows that already have a code and term are kept, 
 
 ```bash
 python3 resolve_csv.py samples/clinphen_cancer_oct_2026.xlsx \
-  --gwas auto \
   --ontology phenotype=mondo,doid \
   --ontology ethnicity=afpo,hancestro \
   --pheno-cols "Phenotype" \
@@ -178,11 +171,11 @@ docker compose exec djangoapp python manage.py load_data             # import
 
 The script supports three column types, each with its own default ontology and resolution behaviour:
 
-| Type | Default ontology | GWAS lookup | MeSH rescue | Use for |
-|---|---|---|---|---|
-| **phenotype** | `efo, mondo, hp, doid` | Yes | Yes | Disease names, phenotype terms, traits |
-| **ethnicity** | `hancestro, afpo` | No | No | Ancestry, ethnicity, race |
-| **drug** | `chebi` | No | No | Drug names, medications, chemical compounds |
+| Type | Default ontology | MeSH rescue | Use for |
+|---|---|---|---|
+| **phenotype** | `efo, mondo, hp, doid` | Yes | Disease names, phenotype terms, traits |
+| **ethnicity** | `hancestro, afpo` | No | Ancestry, ethnicity, race |
+| **drug** | `chebi` | No | Drug names, medications, chemical compounds |
 
 ## How columns are detected
 
@@ -212,9 +205,9 @@ python3 resolve_csv.py file.xlsx \
 Each source column gets two result columns:
 
 ```
-Phenotype   ->  Phenotype_onto_code, Phenotype_onto_term
-Ethnicity   -> Ethnicity_onto_code, Ethnicity_onto_term
-Drug_Name   -> Drug_Name_onto_code, Drug_Name_onto_term
+Phenotype   →  Phenotype_onto_code, Phenotype_onto_term
+Ethnicity   →  Ethnicity_onto_code, Ethnicity_onto_term
+Drug_Name   →  Drug_Name_onto_code, Drug_Name_onto_term
 ```
 
 - **Columns already in your file are filled in place**, wherever they sit. They are matched case-insensitively and are never duplicated.
@@ -252,7 +245,6 @@ The default ontologies for phenotype columns are `efo, mondo, hp, doid`. The Gen
 
 ```bash
 python3 resolve_csv.py samples/myfile.xlsx \
-  --gwas auto \
   --ontology phenotype=mondo,doid \
   --ontology ethnicity=afpo \
   --pheno-cols "Phenotype" \
@@ -284,9 +276,6 @@ Always specify your columns explicitly for Gen2Phen files:
 
 | Option | What it does | Default |
 |---|---|---|
-| `--gwas auto` | Download and use GWAS Catalog trait mappings | off |
-| `--gwas off` | Disable GWAS lookup | — |
-| `--gwas FILE` | Use a local GWAS trait mappings TSV | — |
 | `--ontology TYPE=ONT,ONT` | Set ontologies per type (repeatable) | phenotype=efo,mondo,hp,doid / ethnicity=hancestro,afpo / drug=chebi |
 | `--mappings FILE` | Manual override CSV | none |
 | `--pheno-cols COLS` | Specify phenotype columns (comma-separated) | auto-detected |
@@ -309,7 +298,6 @@ Always specify your columns explicitly for Gen2Phen files:
 ```bash
 # Gen2Phen recommended command (phenotype + ethnicity)
 python3 resolve_csv.py samples/myfile.xlsx \
-  --gwas auto \
   --ontology phenotype=mondo,doid \
   --ontology ethnicity=afpo,hancestro \
   --pheno-cols "Phenotype" \
@@ -317,7 +305,6 @@ python3 resolve_csv.py samples/myfile.xlsx \
 
 # With drug column
 python3 resolve_csv.py samples/myfile.xlsx \
-  --gwas auto \
   --ontology phenotype=mondo,doid \
   --ontology ethnicity=afpo,hancestro \
   --ontology drug=chebi \
@@ -331,7 +318,6 @@ python3 resolve_csv.py samples/drugs.xlsx \
 
 # With manual mappings
 python3 resolve_csv.py samples/myfile.xlsx \
-  --gwas auto \
   --ontology phenotype=mondo,doid \
   --ontology ethnicity=afpo,hancestro \
   --pheno-cols "Phenotype" \
@@ -340,7 +326,6 @@ python3 resolve_csv.py samples/myfile.xlsx \
 
 # Redo every row, replacing results already in the file
 python3 resolve_csv.py samples/myfile.xlsx \
-  --gwas auto \
   --pheno-cols "Phenotype" \
   --eth-cols "Ethnicity" \
   --mappings mappings.csv \
@@ -348,28 +333,24 @@ python3 resolve_csv.py samples/myfile.xlsx \
 
 # Also write match status columns
 python3 resolve_csv.py samples/myfile.xlsx \
-  --gwas auto \
   --pheno-cols "Phenotype" \
   --eth-cols "Ethnicity" \
   --status-cols
 
 # Split ethnicity cells on comma (e.g. "Yoruba, Igbo")
 python3 resolve_csv.py samples/myfile.xlsx \
-  --gwas auto \
   --pheno-cols "Phenotype" \
   --eth-cols "Ethnicity" \
   --eth-split ","
 
 # No fuzzy matching, strict only
 python3 resolve_csv.py samples/myfile.xlsx \
-  --gwas auto \
   --no-fuzzy \
   --pheno-cols "Phenotype" \
   --eth-cols "Ethnicity"
 
 # Use all default ontologies
 python3 resolve_csv.py samples/myfile.xlsx \
-  --gwas auto \
   --pheno-cols "Phenotype" \
   --eth-cols "Ethnicity"
 ```
@@ -379,8 +360,6 @@ python3 resolve_csv.py samples/myfile.xlsx \
 | Status | Meaning | What to do |
 |---|---|---|
 | `mapped` | From your mappings file | Usually correct |
-| `gwas` | Single GWAS Catalog match | Usually correct |
-| `gwas_multi` | Multiple GWAS matches | **Review** — pick the right one |
 | `exact` | Exact OLS label match | Correct |
 | `normalized` | OLS match after text normalisation | Usually correct |
 | `synonym` | OLS synonym match | Usually correct |
@@ -422,8 +401,6 @@ These values are treated as empty and not looked up (case-insensitive). The sour
 
 OLS lookups are cached in `.ols_cache_v3.json`. Re-running the same file skips already-resolved terms. Delete the cache to force fresh lookups.
 
-The GWAS Catalog (`gwas-catalog-trait-mappings.tsv`) is downloaded once with `--gwas auto` and reused. Delete it to re-download.
-
 ## Supported files
 
 | Extension | Read as | Written as |
@@ -437,7 +414,7 @@ The GWAS Catalog (`gwas-catalog-trait-mappings.tsv`) is downloaded once with `--
 
 ```text
 1. Place raw curation sheets in samples/
-2. Run resolve_csv.py with --gwas auto, explicit columns, and appropriate ontologies
+2. Run resolve_csv.py with explicit columns and appropriate ontologies
 3. Review the _review.csv — fix unmatched and fuzzy terms
 4. Add manual fixes to mappings.csv
 5. Re-run on the original file to apply fixes (or use --overwrite)
@@ -454,4 +431,4 @@ The GWAS Catalog (`gwas-catalog-trait-mappings.tsv`) is downloaded once with `--
 - Source columns are never changed; only the `_onto_code` / `_onto_term` (and optional `_match_status`) columns are written
 - Your original input file is never modified
 - ChEBI contains chemical entities, not trade names — brand names may need manual mappings
-- Drug columns skip GWAS lookup and MeSH rewrites (those are phenotype-specific features)
+- Ethnicity and drug columns skip MeSH rewrites (a phenotype-specific feature)

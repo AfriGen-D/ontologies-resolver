@@ -1,4 +1,0 @@
-type,input_term,id,label,status,note,occurrences
-phenotype,Breast Cancer,EFO:0000305; MONDO:0007254,breast carcinoma; breast cancer,gwas_multi,,64
-phenotype,Breast cancer,EFO:0000305; MONDO:0007254,breast carcinoma; breast cancer,gwas_multi,,6
-phenotype,Breast & Ovarian Cancer,,,unmatched,,5
