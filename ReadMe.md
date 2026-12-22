@@ -1,6 +1,6 @@
 # Ontology Resolver Script
 
-Resolves phenotype, ethnicity and drug terms to ontology IDs using the EBI OLS4 API. Only the ontologies you choose with `--ontology` are searched.
+This script resolves phenotype, ethnicity and drug terms to ontology IDs using the EBI OLS4 API. Only the ontologies you choose with `--ontology` are searched.
 
 Your source columns (`Phenotype`, `Ethnicity`, `Drug_Name` …) are **never changed**. Results go only into the `_onto_code` / `_onto_term` columns.
 
