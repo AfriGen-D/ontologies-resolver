@@ -1,4 +1,4 @@
-# gen2phen-resolv — Ontology Resolver
+# Ontology Resolver Script
 
 Resolves phenotype, ethnicity and drug terms to ontology IDs using the EBI OLS4 API. Only the ontologies you choose with `--ontology` are searched.
 
@@ -205,9 +205,9 @@ python3 resolve_csv.py file.xlsx \
 Each source column gets two result columns:
 
 ```
-Phenotype   →  Phenotype_onto_code, Phenotype_onto_term
-Ethnicity   →  Ethnicity_onto_code, Ethnicity_onto_term
-Drug_Name   →  Drug_Name_onto_code, Drug_Name_onto_term
+Phenotype   ->  Phenotype_onto_code, Phenotype_onto_term
+Ethnicity   -> Ethnicity_onto_code, Ethnicity_onto_term
+Drug_Name   -> Drug_Name_onto_code, Drug_Name_onto_term
 ```
 
 - **Columns already in your file are filled in place**, wherever they sit. They are matched case-insensitively and are never duplicated.
