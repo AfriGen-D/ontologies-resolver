@@ -1,0 +1,853 @@
+type,input_term,id,label,status,note,occurrences
+drug,acenocoumarol,CHEBI:53766,acenocoumarol,exact,,26
+drug,allopurinol,CHEBI:40279,allopurinol,exact,,1
+drug,amlodipine,CHEBI:2668,amlodipine,exact,,7
+drug,atazanavir,CHEBI:37924,atazanavir,exact,,8
+drug,atenolol,CHEBI:2904,atenolol,exact,,5
+drug,atorvastatin,CHEBI:39548,atorvastatin,exact,,1
+drug,bevacizumab,CHEBI:749495,bevacizumab,exact,,12
+drug,buprenorphine,CHEBI:3216,buprenorphine,exact,,9
+drug,bupropion,CHEBI:3219,bupropion,exact,,15
+drug,caffeine,CHEBI:27732,caffeine,exact,,1
+drug,carbamazepine,CHEBI:3387,carbamazepine,exact,,10
+drug,citalopram,CHEBI:3723,citalopram,exact,,7
+drug,clopidogrel,CHEBI:37941,clopidogrel,exact,,1
+drug,clozapine,CHEBI:3766,clozapine,exact,,6
+drug,codeine,CHEBI:16714,codeine,exact,,17
+drug,cotinine,CHEBI:749089,cotinine,exact,,2
+drug,cyclosporine,CHEBI:748220,cyclosporine,exact,,4
+drug,dextromethorphan,CHEBI:4470,dextromethorphan,exact,,26
+drug,efavirenz,CHEBI:119486,efavirenz,exact,,86
+drug,emtricitabine,CHEBI:31536,emtricitabine,exact,,1
+drug,haloperidol,CHEBI:5613,haloperidol,exact,,1
+drug,hydrochlorothiazide,CHEBI:5778,hydrochlorothiazide,exact,,6
+drug,hydrocodone,CHEBI:5779,hydrocodone,exact,,2
+drug,imatinib,CHEBI:45783,imatinib,exact,,4
+drug,levonorgestrel,CHEBI:6443,levonorgestrel,exact,,2
+drug,lopinavir,CHEBI:31781,lopinavir,exact,,7
+drug,losartan,CHEBI:6541,losartan,exact,,9
+drug,lumefantrine,CHEBI:156095,lumefantrine,exact,,8
+drug,mephenytoin,CHEBI:6757,mephenytoin,exact,,2
+drug,methadone,CHEBI:6807,methadone,exact,,5
+drug,methotrexate,CHEBI:44185,methotrexate,exact,,1
+drug,metoprolol,CHEBI:6904,metoprolol,exact,,7
+drug,morphine,CHEBI:17303,morphine,exact,,5
+drug,nelfinavir,CHEBI:7496,nelfinavir,exact,,1
+drug,nevirapine,CHEBI:63613,nevirapine,exact,,13
+drug,nicotine,CHEBI:18723,nicotine,exact,,19
+drug,omeprazole,CHEBI:7772,omeprazole,exact,,1
+drug,phenytoin,CHEBI:8107,phenytoin,exact,,4
+drug,ramipril,CHEBI:8774,ramipril,exact,,4
+drug,risperidone,CHEBI:8871,risperidone,exact,,1
+drug,rosuvastatin,CHEBI:38545,rosuvastatin,exact,,19
+drug,simvastatin,CHEBI:9150,simvastatin,exact,,2
+drug,tacrolimus,CHEBI:756389,tacrolimus,exact,,22
+drug,trandolapril,CHEBI:9649,trandolapril,exact,,1
+drug,voriconazole,CHEBI:10023,voriconazole,exact,,2
+drug,warfarin,CHEBI:10033,warfarin,exact,,143
+drug,zidovudine,CHEBI:10110,zidovudine,exact,,1
+ethnicity,African American,HANCESTRO:0568,African American,exact,,323
+ethnicity,Afrikaner,AfPO:0000325,Afrikaner,exact,,14
+ethnicity,Akan,AfPO:0000203,Akan,exact,,1
+ethnicity,Coloured,AfPO:0000328,Coloured,exact,,1
+ethnicity,Moor,AfPO:0000368,Moor,exact,,1
+ethnicity,Mossi,AfPO:0000131,Mossi,exact,,1
+ethnicity,Shona,AfPO:0000342,Shona,exact,,2
+ethnicity,Xhosa,AfPO:0000116,Xhosa,exact,,1
+ethnicity,Yoruba,AfPO:0000105,Yoruba,exact,,15
+phenotype,Active Tuberculosis,MONDO:0100481,active tuberculosis,exact,,1
+phenotype,Acute Intermittent Porphyria,DOID:3890,acute intermittent porphyria,exact,,2
+phenotype,Adult Acute Lymphocytic Leukemia,DOID:5604,adult acute lymphocytic leukemia,exact,,1
+phenotype,Agenesis Of Corpus Callosum,HP:0001274,Agenesis of corpus callosum,exact,,1
+phenotype,Alkaptonuria,MONDO:0008753,alkaptonuria,exact,,5
+phenotype,Alopecia,MONDO:0004907,alopecia,exact,,1
+phenotype,Alpha 1-Antitrypsin Deficiency,MONDO:0013282,alpha 1-antitrypsin deficiency,exact,,1
+phenotype,"Anemia, Nonspherocytic Hemolytic, Due To G6Pd Deficiency",MONDO:0010480,"anemia, nonspherocytic hemolytic, due to G6PD deficiency",exact,,1
+phenotype,Anhaptoglobinemia,MONDO:0013564,anhaptoglobinemia,exact,,2
+phenotype,Antiphospholipid Syndrome,MONDO:8000010,antiphospholipid syndrome,exact,,2
+phenotype,Antithrombin Iii Deficiency,DOID:3755,antithrombin III deficiency,exact,,1
+phenotype,"Arterial Calcification, Generalized, Of Infancy, 2",MONDO:0013768,"arterial calcification, generalized, of infancy, 2",exact,,1
+phenotype,Arterial Tortuosity Syndrome,MONDO:0008818,arterial tortuosity syndrome,exact,,1
+phenotype,Aspartylglucosaminuria,MONDO:0008830,aspartylglucosaminuria,exact,,2
+phenotype,Ataxia Telangiectasia,MONDO:0008840,ataxia telangiectasia,exact,,5
+phenotype,Autosomal Recessive Polycystic Kidney Disease,MONDO:0009889,autosomal recessive polycystic kidney disease,exact,,2
+phenotype,"Bacteremia, Susceptibility To, 2",MONDO:0013724,"bacteremia, susceptibility to, 2",exact,,1
+phenotype,Bardet-Biedl Syndrome,MONDO:0015229,Bardet-Biedl syndrome,exact,,4
+phenotype,Beta Thalassemia,MONDO:0019402,beta thalassemia,exact,,12
+phenotype,Biotinidase Deficiency,MONDO:0009665,biotinidase deficiency,exact,,6
+phenotype,Breast Carcinoma,MONDO:0004989,breast carcinoma,exact,,7
+phenotype,"Breast-Ovarian Cancer, Familial, Susceptibility To, 1",MONDO:0011450,"breast-ovarian cancer, familial, susceptibility to, 1",exact,,18
+phenotype,"Breast-Ovarian Cancer, Familial, Susceptibility To, 2",MONDO:0012933,"breast-ovarian cancer, familial, susceptibility to, 2",exact,,5
+phenotype,Bronchiectasis With Or Without Elevated Sweat Chloride 1,MONDO:0008887,bronchiectasis with or without elevated sweat chloride 1,exact,,1
+phenotype,"Buruli Ulcer, Susceptibility To",MONDO:0012499,"Buruli ulcer, susceptibility to",exact,,1
+phenotype,Cerulean cataract,MONDO:0020374,cerulean cataract,exact,,1
+phenotype,Cervix Carcinoma,DOID:2893,cervix carcinoma,exact,,2
+phenotype,Charcot-Marie-Tooth Disease,MONDO:0015626,Charcot-Marie-Tooth disease,exact,,4
+phenotype,Childhood Acute Lymphoblastic Leukemia,MONDO:0000870,childhood acute lymphoblastic leukemia,exact,,2
+phenotype,Citrullinemia,MONDO:0015991,citrullinemia,exact,,4
+phenotype,Colon Carcinoma,MONDO:0002032,colon carcinoma,exact,,3
+phenotype,Colorectal Carcinoma,MONDO:0024331,colorectal carcinoma,exact,,3
+phenotype,Complement Component 7 Deficiency,MONDO:0012412,complement component 7 deficiency,exact,,1
+phenotype,Complete Hydatidiform Mole,MONDO:0016785,complete hydatidiform mole,exact,,1
+phenotype,Cone-Rod Dystrophy 18,MONDO:0014153,cone-rod dystrophy 18,exact,,4
+phenotype,Cone-Rod Dystrophy 9,MONDO:0013002,cone-rod dystrophy 9,exact,,1
+phenotype,Congenital Adrenal Hyperplasia Due To 11-Beta-Hydroxylase Deficiency,MONDO:0008729,congenital adrenal hyperplasia due to 11-beta-hydroxylase deficiency,exact,,4
+phenotype,Cranioectodermal Dysplasia 3,MONDO:0013573,cranioectodermal dysplasia 3,exact,,1
+phenotype,Crohn Disease,MONDO:0005011,Crohn disease,exact,,4
+phenotype,Cystic Fibrosis,MONDO:0009061,cystic fibrosis,exact,,8
+phenotype,Cystinuria,MONDO:0009067,cystinuria,exact,,6
+phenotype,Early Myoclonic Encephalopathy,DOID:308,early myoclonic encephalopathy,exact,,1
+phenotype,Ectodermal Dysplasia-Syndactyly Syndrome 1,MONDO:0024565,ectodermal dysplasia-syndactyly syndrome 1,exact,,3
+phenotype,Enlarged Vestibular Aqueduct,DOID:0050332,enlarged vestibular aqueduct,exact,,2
+phenotype,"Epilepsy, Familial Adult Myoclonic, 5",MONDO:0014167,"epilepsy, familial adult myoclonic, 5",exact,,1
+phenotype,Factor Vii Deficiency,MONDO:0002244,factor VII deficiency,exact,,1
+phenotype,Familial Mediterranean Fever,MONDO:0018088,familial Mediterranean fever,exact,,6
+phenotype,Familial Medullary Thyroid Carcinoma,MONDO:0007958,familial medullary thyroid carcinoma,exact,,1
+phenotype,Fanconi Anemia,MONDO:0019391,Fanconi anemia,exact,,1
+phenotype,Fanconi Anemia Complementation Group G,MONDO:0013565,Fanconi anemia complementation group G,exact,,2
+phenotype,Fatal Familial Insomnia,MONDO:0010808,fatal familial insomnia,exact,,4
+phenotype,"Focal Segmental Glomerulosclerosis 4, Susceptibility To",MONDO:0012931,"focal segmental glomerulosclerosis 4, susceptibility to",exact,,3
+phenotype,Gaucher Disease,MONDO:0018150,Gaucher disease,exact,,1
+phenotype,Ghosal Hematodiaphyseal Syndrome,DOID:0112251,Ghosal hematodiaphyseal syndrome,exact,,1
+phenotype,Giant Axonal Neuropathy 1,MONDO:0009749,giant axonal neuropathy 1,exact,,1
+phenotype,Glucocorticoid Deficiency 4 With Or Without Mineralocorticoid Deficiency,DOID:0061243,glucocorticoid deficiency 4 with or without mineralocorticoid deficiency,exact,,2
+phenotype,"Hepatitis B Virus, Susceptibility To",MONDO:0012488,"hepatitis B virus, susceptibility to",exact,,1
+phenotype,Hepatoerythropoietic Porphyria,MONDO:0019799,hepatoerythropoietic porphyria,exact,,1
+phenotype,Hereditary Hemochromatosis,MONDO:0006507,hereditary hemochromatosis,exact,,4
+phenotype,Hereditary Pyropoikilocytosis,DOID:0061026,hereditary pyropoikilocytosis,exact,,3
+phenotype,"Hip Dysplasia, Beukes Type",MONDO:0007726,"hip dysplasia, Beukes type",exact,,1
+phenotype,Hydrophthalmos,DOID:11212,hydrophthalmos,exact,,1
+phenotype,Hyperpyrexia,SYMP:0000886,hyperpyrexia,exact,,4
+phenotype,Hypoparathyroidism-Retardation-Dysmorphism Syndrome,MONDO:0009426,hypoparathyroidism-retardation-dysmorphism syndrome,exact,,1
+phenotype,"Hypotonia, Infantile, With Psychomotor Retardation And Characteristic Facies 2",MONDO:0014777,"hypotonia, infantile, with psychomotor retardation and characteristic facies 2",exact,,1
+phenotype,Hypotrichosis 6,MONDO:0011932,hypotrichosis 6,exact,,2
+phenotype,Idiopathic Pulmonary Arterial Hypertension,MONDO:0001999,idiopathic pulmonary arterial hypertension,exact,,1
+phenotype,Immunodeficiency 23,MONDO:0014353,immunodeficiency 23,exact,,3
+phenotype,Immunodeficiency 27A,MONDO:0008856,immunodeficiency 27A,exact,,1
+phenotype,Immunodeficiency 29,DOID:0111950,immunodeficiency 29,exact,,1
+phenotype,Laron Syndrome,MONDO:0009877,Laron syndrome,exact,,3
+phenotype,Leigh Disease,DOID:3652,Leigh disease,exact,,9
+phenotype,Leukemia,MONDO:0005059,leukemia,exact,,3
+phenotype,Liver Carcinoma,DOID:686,liver carcinoma,exact,,4
+phenotype,Lupus Erythematosus,MONDO:0004670,lupus erythematosus,exact,,2
+phenotype,Lysinuric Protein Intolerance,MONDO:0009109,lysinuric protein intolerance,exact,,9
+phenotype,"Macrocephaly, Dysmorphic Facies, And Psychomotor Retardation",MONDO:0014863,"macrocephaly, dysmorphic facies, and psychomotor retardation",exact,,1
+phenotype,Megalencephalic Leukoencephalopathy With Subcortical Cysts,MONDO:0011391,megalencephalic leukoencephalopathy with subcortical cysts,exact,,4
+phenotype,"Melanoma, Cutaneous Malignant, Susceptibility To, 2",MONDO:0007964,"melanoma, cutaneous malignant, susceptibility to, 2",exact,,1
+phenotype,Melanoma-Pancreatic Cancer Syndrome,MONDO:0011713,melanoma-pancreatic cancer syndrome,exact,,1
+phenotype,Meningoencephalitis,MONDO:0005845,meningoencephalitis,exact,,1
+phenotype,Methylmalonic Aciduria Due To Methylmalonyl-Coa Mutase Deficiency,MONDO:0009612,methylmalonic aciduria due to methylmalonyl-CoA mutase deficiency,exact,,1
+phenotype,"Microcephaly 4, Primary, Autosomal Recessive",MONDO:0011437,"microcephaly 4, primary, autosomal recessive",exact,,2
+phenotype,"Microcephaly, Epilepsy, And Diabetes Syndrome",MONDO:0100328,"microcephaly, epilepsy, and diabetes syndrome",exact,,1
+phenotype,"Microphthalmia, Syndromic 11",MONDO:0013734,"microphthalmia, syndromic 11",exact,,1
+phenotype,Mitochondrial Complex I Deficiency,MONDO:0100133,mitochondrial complex I deficiency,exact,,3
+phenotype,Muckle-Wells Syndrome,MONDO:0008633,Muckle-Wells syndrome,exact,,3
+phenotype,Mucopolysaccharidosis Iii,DOID:12801,mucopolysaccharidosis III,exact,,1
+phenotype,Mucopolysaccharidosis Type Iiia,DOID:0111395,mucopolysaccharidosis type IIIA,exact,,1
+phenotype,Nemaline Myopathy 8,MONDO:0014138,nemaline myopathy 8,exact,,1
+phenotype,Neurodegeneration With Brain Iron Accumulation 4,MONDO:0013674,neurodegeneration with brain iron accumulation 4,exact,,4
+phenotype,Nonsyndromic Deafness,DOID:0050563,nonsyndromic deafness,exact,,2
+phenotype,Noonan Syndrome,MONDO:0018997,Noonan syndrome,exact,,2
+phenotype,Oculocutaneous Albinism Type 2,MONDO:0008746,oculocutaneous albinism type 2,exact,,1
+phenotype,Palmoplantar Keratosis,MONDO:0006590,palmoplantar keratosis,exact,,1
+phenotype,Panhypopituitarism,MONDO:0019591,panhypopituitarism,exact,,1
+phenotype,Peeling Skin Syndrome 5,MONDO:0014923,peeling skin syndrome 5,exact,,2
+phenotype,Pheochromocytoma,MONDO:0008233,pheochromocytoma,exact,,1
+phenotype,Piebaldism,MONDO:0008244,piebaldism,exact,,1
+phenotype,Polycythemia Vera,DOID:8997,polycythemia vera,exact,,3
+phenotype,"Porphyria, Acute Intermittent, Nonerythroid Variant",MONDO:0700384,"porphyria, acute intermittent, nonerythroid variant",exact,,1
+phenotype,Primary Congenital Glaucoma,MONDO:0000365,primary congenital glaucoma,exact,,1
+phenotype,Primary Myelofibrosis,MONDO:0009692,primary myelofibrosis,exact,,2
+phenotype,Progeria,DOID:3911,progeria,exact,,1
+phenotype,Prostate Carcinoma,MONDO:0005159,prostate carcinoma,exact,,18
+phenotype,Pseudoxanthoma Elasticum,DOID:2738,pseudoxanthoma elasticum,exact,,16
+phenotype,Psoriasis 2,MONDO:0011269,psoriasis 2,exact,,5
+phenotype,Rabson-Mendenhall Syndrome,MONDO:0009874,Rabson-Mendenhall syndrome,exact,,1
+phenotype,Rectal Carcinoma,MONDO:0044937,rectal carcinoma,exact,,1
+phenotype,Retinitis Pigmentosa 14,MONDO:0010827,retinitis pigmentosa 14,exact,,1
+phenotype,Retinitis Pigmentosa 73,MONDO:0014687,retinitis pigmentosa 73,exact,,1
+phenotype,Retinitis Pigmentosa 74,MONDO:0014692,retinitis pigmentosa 74,exact,,2
+phenotype,Retinoblastoma,MONDO:0008380,retinoblastoma,exact,,2
+phenotype,Rett Syndrome,MONDO:0010726,Rett syndrome,exact,,2
+phenotype,Severe Combined Immunodeficiency,MONDO:0015974,severe combined immunodeficiency,exact,,1
+phenotype,Shprintzen-Goldberg Syndrome,MONDO:0008426,Shprintzen-Goldberg syndrome,exact,,1
+phenotype,Sitosterolemia,MONDO:0008863,sitosterolemia,exact,,1
+phenotype,Spinocerebellar Ataxia 23,DOID:0050973,spinocerebellar ataxia 23,exact,,1
+phenotype,Stuttering,DOID:0060243,stuttering,exact,,2
+phenotype,Tay-Sachs Disease,MONDO:0010100,Tay-Sachs disease,exact,,5
+phenotype,Toxic Epidermal Necrolysis,MONDO:0019810,toxic epidermal necrolysis,exact,,1
+phenotype,Transcobalamin II Deficiency,MONDO:0010149,transcobalamin II deficiency,exact,,1
+phenotype,"Tuberculosis, Spinal",MONDO:0043836,"tuberculosis, spinal",exact,,1
+phenotype,Unverricht-Lundborg Syndrome,MONDO:0009698,Unverricht-Lundborg syndrome,exact,,1
+phenotype,Variegate Porphyria,MONDO:0008297,variegate porphyria,exact,,12
+phenotype,"Vitamin D Hydroxylation-Deficient Rickets, Type 1B",MONDO:0010810,"vitamin D hydroxylation-deficient rickets, type 1B",exact,,2
+ethnicity,Arabic,HANCESTRO:0596,Arab,fuzzy,score=0.80,1
+phenotype,11-Beta-Hydroxylase Deficiency,MONDO:0008729,congenital adrenal hyperplasia due to 11-beta-hydroxylase deficiency,fuzzy,score=0.85,2
+phenotype,17-Hydroxysteroid Dehydrogenase Deficiency,MONDO:0009916,"46,XY disorder of sex development due to 17-beta-hydroxysteroid dehydrogenase 3 deficiency",fuzzy,score=0.92,1
+phenotype,Alpha-Sarcoglycanopathies,MONDO:0011968,autosomal recessive limb-girdle muscular dystrophy type 2D,fuzzy,score=0.92,8
+phenotype,Cardiomyopathies,MONDO:0013262,dilated cardiomyopathy 1S,fuzzy,score=0.78,1
+phenotype,"Cardiomyopathy, Familial Idiopathic",MONDO:0024573,familial hypertrophic cardiomyopathy,fuzzy,score=0.83,1
+phenotype,Chester-Type Porphyria,MONDO:0022714,chester porphyria,fuzzy,score=0.87,1
+phenotype,Chronic Active Hepatitis,MONDO:1012290,"chronic active hepatitis, dog",fuzzy,score=0.92,3
+phenotype,Classical Galactosemia,MONDO:0009258,classic galactosemia,fuzzy,score=0.95,3
+phenotype,Classical Phenylketonuria,MONDO:0019259,classic phenylketonuria,fuzzy,score=0.96,2
+phenotype,"Cystinuria, Type A-B",MONDO:0019746,cystinuria type B,fuzzy,score=0.94,5
+phenotype,"Epilepsy, Progressive Myoclonic 3",MONDO:0012721,progressive myoclonic epilepsy type 3,fuzzy,score=0.93,1
+phenotype,Estren-Dameshek Variant Of Fanconi Anemia,MONDO:0009215,Fanconi anemia complementation group A,fuzzy,score=0.99,1
+phenotype,Familial Cold Urticaria,MONDO:0013766,familial cold autoinflammatory syndrome 3,fuzzy,score=0.84,2
+phenotype,"Gaucher Disease, Type 1",MONDO:0018150,Gaucher disease,fuzzy,score=0.81,2
+phenotype,"Glaucoma, Primary Open Angle, Juvenile-Onset",MONDO:0012102,"glaucoma 1, open angle, K",fuzzy,score=0.97,1
+phenotype,"Gm2-Gangliosidosis, Variant B1",MONDO:0017728,"Tay-Sachs disease, B1 variant",fuzzy,score=0.90,2
+phenotype,Hereditary Motor And Sensory-Neuropathy Type Ii,MONDO:0007790,Charcot-Marie-Tooth disease type 3,fuzzy,score=0.99,2
+phenotype,Hyperlipoproteinemia Type Iia,DOID:13810,familial hypercholesterolemia,fuzzy,score=0.75,10
+phenotype,Malignant Neoplasms,MONDO:0006517,childhood malignant neoplasm,fuzzy,score=0.97,1
+phenotype,"Microcephaly, Primary Autosomal Recessive, 3",MONDO:0011488,"microcephaly 3, primary, autosomal recessive",fuzzy,score=0.95,1
+phenotype,"Microcephaly, Primary Autosomal Recessive, 5",MONDO:0012106,"microcephaly 5, primary, autosomal recessive",fuzzy,score=0.95,1
+phenotype,"Multiminicore Disease, Moderate, With Hand Involvement",MONDO:0015793,moderate multiminicore disease with hand involvement,fuzzy,score=0.83,1
+phenotype,Nonnuclear Polymorphic Congenital Cataract,MONDO:0022673,autosomal dominant non-nuclear cataract,fuzzy,score=0.82,1
+phenotype,Other Creutzfeldt-Jakob Disease,MONDO:0005357,Creutzfeldt Jacob disease,fuzzy,score=0.89,1
+phenotype,"Peeling Skin Syndrome, Acral Type",MONDO:0012345,acral peeling skin syndrome,fuzzy,score=0.87,1
+phenotype,Pendred's Syndrome,MONDO:0010134,Pendred syndrome,fuzzy,score=0.94,3
+phenotype,Phenylketonurias,MONDO:0009861,phenylketonuria,fuzzy,score=0.97,7
+phenotype,Polyglandular Type I Autoimmune Syndrome,MONDO:0016422,autoimmune polyendocrinopathy type 3,fuzzy,score=0.82,1
+phenotype,"Polymicrogyria, Bilateral Occipital",MONDO:0012986,bilateral parasagittal parieto-occipital polymicrogyria,fuzzy,score=0.91,1
+phenotype,Senile Cardiac Amyloidosis,DOID:0080937,wild-type amyloidosis,fuzzy,score=0.79,1
+phenotype,Systemic Onset Juvenile Chronic Arthritis,MONDO:0011429,juvenile idiopathic arthritis,fuzzy,score=0.82,1
+phenotype,"Tay-Sachs Disease, Juvenile",MONDO:0017725,"Tay-Sachs disease, b variant, juvenile form",fuzzy,score=0.78,2
+phenotype,"Tay-Sachs Disease, Variant B1",MONDO:0017728,"Tay-Sachs disease, B1 variant",fuzzy,score=0.89,2
+phenotype,Walker-Warburg Congenital Muscular Dystrophy,MONDO:0009678,"muscular dystrophy-dystroglycanopathy (congenital with brain and eye anomalies), type A, 4",fuzzy,score=0.78,3
+phenotype,X-Linked Adrenal Hypoplasia,MONDO:0010264,X-linked adrenal hypoplasia congenita,fuzzy,score=0.84,1
+phenotype,Anemia,EFO:0004272,anemia (phenotype),gwas,,11
+phenotype,Bacteremia,EFO:0003033,bacteriemia,gwas,,1
+phenotype,C-Reactive Protein Measurement,EFO:0004458,c-reactive protein measurement,gwas,,5
+phenotype,Colorectal Cancer,MONDO:0005575,colorectal cancer,gwas,,3
+phenotype,Creutzfeldt-Jakob Disease,EFO:0004226,creutzfeldt jacob disease,gwas,,9
+phenotype,Cryptorchidism,EFO:0004562,cryptorchidism,gwas,,1
+phenotype,Diabetes,EFO:0000400,diabetes mellitus,gwas,,3
+phenotype,Diabetes Mellitus,EFO:0000400,diabetes mellitus,gwas,,3
+phenotype,Diabetic Nephropathy,EFO:0000401,diabetic nephropathy,gwas,,1
+phenotype,Exfoliation Syndrome,EFO:0004235,exfoliation syndrome,gwas,,6
+phenotype,Generalized Pustular Psoriasis,MONDO:0013626,"psoriasis 14, pustular",gwas,,1
+phenotype,Gout,EFO:0004274,gout,gwas,,3
+phenotype,Hepatitis C,EFO:0003047,hepatitis C virus infection,gwas,,1
+phenotype,Hirschsprung Disease,MONDO:0018309,Hirschsprung disease,gwas,,1
+phenotype,Hypertrophic Cardiomyopathy,EFO:0000538,hypertrophic cardiomyopathy,gwas,,5
+phenotype,Idiopathic Pulmonary Fibrosis,EFO:0000768,idiopathic pulmonary fibrosis,gwas,,1
+phenotype,Keloid,EFO:0004212,keloid,gwas,,1
+phenotype,Malaria,EFO:0001068,malaria,gwas,,53
+phenotype,Melanoma,EFO:0000756,melanoma,gwas,,1
+phenotype,Myocardial Infarction,EFO:0000612,myocardial infarction,gwas,,2
+phenotype,Overweight,EFO:0005935,overweight body mass index status,gwas,,1
+phenotype,Parkinson Disease,MONDO:0005180,Parkinson disease,gwas,,6
+phenotype,Prion Diseases,EFO:0004720,prion disease,gwas,,8
+phenotype,Progressive Supranuclear Palsy,MONDO:0019037,progressive supranuclear palsy,gwas,,1
+phenotype,Psoriasis,EFO:0000676,psoriasis,gwas,,7
+phenotype,Retinitis Pigmentosa,MONDO:0019200,retinitis pigmentosa,gwas,,2
+phenotype,Rheumatoid Arthritis,EFO:0000685,rheumatoid arthritis,gwas,,6
+phenotype,Schizophrenia,MONDO:0005090,schizophrenia,gwas,,2
+phenotype,Stevens-Johnson Syndrome,EFO:0004276,Stevens-Johnson syndrome,gwas,,1
+phenotype,Age Related Macular Degeneration,EFO:0001365; MONDO:0005041,age-related macular degeneration; glaucoma,gwas_multi,,7
+phenotype,Bipolar I Disorder,MONDO:0004985; EFO:0009963,bipolar disorder; bipolar I disorder,gwas_multi,,2
+phenotype,Blood Pressure,EFO:0006335; EFO:0006336; EFO:0006340; EFO:0005763; OBA:VT0000183,systolic blood pressure; diastolic blood pressure; mean arterial pressure; pulse pressure measurement; blood pressure trait,gwas_multi,,1
+phenotype,Body Mass Index,EFO:0004340; EFO:0005937; EFO:0004995; EFO:0008002,body mass index; longitudinal BMI measurement; lean body mass; physical activity measurement,gwas_multi,,4
+phenotype,Cervical Cancer,MONDO:0002974; EFO:0001061,cervical cancer; cervical carcinoma,gwas_multi,,2
+phenotype,Obesity,EFO:0004302; EFO:0001073,anthropometric measurement; obesity,gwas_multi,,7
+phenotype,Pancreatic Ductal Adenocarcinoma,EFO:0002618; MONDO:0005184,pancreatic carcinoma; pancreatic ductal adenocarcinoma,gwas_multi,,1
+phenotype,Tuberculosis,EFO:0004847; MONDO:0018076; EFO:0008407,age at onset; tuberculosis; susceptibility to Mycobacterium tuberculosis infection measurement,gwas_multi,,6
+phenotype,"Charcot-Marie-Tooth Disease, Axonal, Type 2K",MONDO:0011916,Charcot-Marie-Tooth disease axonal type 2K,normalized,,2
+phenotype,"Charcot-Marie-Tooth Disease, Type 2B1",MONDO:0011569,Charcot-Marie-Tooth disease type 2B1,normalized,,3
+phenotype,"Charcot-Marie-Tooth Disease, Type 4C",MONDO:0011113,Charcot-Marie-Tooth disease type 4C,normalized,,1
+phenotype,"Congenital Disorder Of Glycosylation, Type Iil",DOID:0070264,congenital disorder of glycosylation type IIl,normalized,,1
+phenotype,"Congenital Disorder Of Glycosylation, Type Iin",DOID:0070266,congenital disorder of glycosylation type IIn,normalized,,1
+phenotype,"Crigler-Najjar Syndrome, Type 1",MONDO:0021020,Crigler-Najjar syndrome type 1,normalized,,27
+phenotype,"Cystinuria, Type A",MONDO:0019745,cystinuria type A,normalized,,5
+phenotype,"Cystinuria, Type B",MONDO:0019746,cystinuria type B,normalized,,5
+phenotype,"Hemochromatosis, Type 1",MONDO:0021001,hemochromatosis type 1,normalized,,3
+phenotype,"Isolated Growth Hormone Deficiency, Type Ii",MONDO:0008250,isolated growth hormone deficiency type II,normalized,,1
+phenotype,"Kenny-Caffey Syndrome, Type 1",DOID:0080722,Kenny-Caffey syndrome type 1,normalized,,1
+phenotype,"Niemann-Pick Disease, Type A",MONDO:0009756,Niemann-Pick disease type A,normalized,,1
+phenotype,"Niemann-Pick Disease, Type B",MONDO:0011871,Niemann-Pick disease type B,normalized,,1
+phenotype,"Pontocerebellar Hypoplasia, Type 2D",MONDO:0013438,pontocerebellar hypoplasia type 2D,normalized,,2
+phenotype,"Pontocerebellar Hypoplasia, Type 2E",MONDO:0014370,pontocerebellar hypoplasia type 2E,normalized,,2
+phenotype,"Progressive Familial Heart Block, Type Ib",MONDO:0011474,progressive familial heart block type IB,normalized,,1
+phenotype,"Stickler Syndrome, Type 1",MONDO:0007160,Stickler syndrome type 1,normalized,,1
+phenotype,"Stuttering, Familial Persistent 1",MONDO:0008483,"stuttering, familial persistent, 1",normalized,,14
+phenotype,"Usher Syndrome, Type 2C",MONDO:0011558,Usher syndrome type 2C,normalized,,2
+phenotype,"Xeroderma Pigmentosum, Group A",MONDO:0010210,xeroderma pigmentosum group A,normalized,,2
+phenotype,Allele A is associated with decreased dose of morphine in people with Pain as compared to allele C.,,,pgx_statement,drug=morphine,1
+phenotype,Allele A is associated with decreased dose of warfarin as compared to allele G.,,,pgx_statement,drug=warfarin,4
+phenotype,Allele A is associated with decreased exposure to atazanavir in women with HIV as compared to allele C.,,,pgx_statement,drug=atazanavir,1
+phenotype,Allele A is associated with decreased exposure to rosuvastatin in healthy individuals as compared to allele G.,,,pgx_statement,drug=rosuvastatin,4
+phenotype,Allele A is associated with decreased exposure to rosuvastatin in healthy individuals as compared to allele T.,,,pgx_statement,drug=rosuvastatin,1
+phenotype,Allele A is associated with decreased metabolism of phenytoin in people with no disease as compared to genotype GG.,,,pgx_statement,drug=phenytoin,1
+phenotype,Allele A is associated with dose of warfarin as compared to allele G.,,,pgx_statement,drug=warfarin,1
+phenotype,Allele A is associated with increased dose of warfarin as compared to allele G.,,,pgx_statement,drug=warfarin,2
+phenotype,Allele A is associated with increased exposure to rosuvastatin in healthy individuals as compared to allele G.,,,pgx_statement,drug=rosuvastatin,1
+phenotype,Allele A is associated with increased exposure to rosuvastatin in healthy individuals.,,,pgx_statement,drug=rosuvastatin,1
+phenotype,Allele A is associated with trough concentration of tacrolimus in people with Kidney Transplantation and Transplantation as compared to allele G.,,,pgx_statement,drug=tacrolimus,2
+phenotype,Allele A is not associated with response to atenolol in people with Hypertension as compared to allele G.,,,pgx_statement,drug=atenolol,1
+phenotype,Allele A is not associated with response to bevacizumab in women with Breast Neoplasms as compared to allele C.,,,pgx_statement,drug=bevacizumab,1
+phenotype,Allele A is not associated with response to bevacizumab in women with Breast Neoplasms as compared to allele G.,,,pgx_statement,drug=bevacizumab,4
+phenotype,"Allele A is not associated with response to citalopram in people with Depressive Disorder, Major as compared to allele C.",,,pgx_statement,drug=citalopram,1
+phenotype,"Allele A is not associated with response to citalopram in people with Depressive Disorder, Major as compared to allele G.",,,pgx_statement,drug=citalopram,2
+phenotype,Allele A is not associated with response to clozapine in people with Schizophrenia as compared to allele G.,,,pgx_statement,drug=clozapine,2
+phenotype,Allele A is not associated with response to hydrochlorothiazide in people with Hypertension as compared to allele G.,,,pgx_statement,drug=hydrochlorothiazide,1
+phenotype,"Allele A is not associated with response to imatinib in people with Leukemia, Myelogenous, Chronic, BCR-ABL Positive as compared to allele G.",,,pgx_statement,drug=imatinib,2
+phenotype,Allele C (assigned as poor metabolizer phenotype) is associated with decreased metabolism of efavirenz in people with HIV Infections as compared to allele T (assigned as extensive metabolizer phenotype) .,,,pgx_statement,drug=efavirenz,1
+phenotype,Allele C is associated with concentrations of efavirenz in people with HIV as compared to allele T.,,,pgx_statement,drug=efavirenz,1
+phenotype,Allele C is associated with decreased dose of warfarin as compared to allele A.,,,pgx_statement,drug=warfarin,5
+phenotype,Allele C is associated with decreased exposure to rosuvastatin in healthy individuals as compared to allele A.,,,pgx_statement,drug=rosuvastatin,1
+phenotype,Allele C is associated with decreased exposure to rosuvastatin in healthy individuals as compared to allele G.,,,pgx_statement,drug=rosuvastatin,1
+phenotype,Allele C is associated with decreased exposure to rosuvastatin in healthy individuals as compared to allele T.,,,pgx_statement,drug=rosuvastatin,1
+phenotype,Allele C is associated with decreased metabolism of efavirenz in people with HIV Infections as compared to allele A.,,,pgx_statement,drug=efavirenz,1
+phenotype,Allele C is associated with decreased metabolism of efavirenz in people with HIV.,,,pgx_statement,drug=efavirenz,4
+phenotype,Allele C is associated with increased concentrations of efavirenz in people with HIV as compared to allele T.,,,pgx_statement,drug=efavirenz,1
+phenotype,Allele C is associated with increased concentrations of lumefantrine in women with Malaria and Pregnancy as compared to allele T.,,,pgx_statement,drug=lumefantrine,1
+phenotype,Allele C is associated with increased concentrations of nevirapine in women as compared to allele T.,,,pgx_statement,drug=nevirapine,1
+phenotype,Allele C is associated with increased exposure to rosuvastatin in healthy individuals as compared to allele G.,,,pgx_statement,drug=rosuvastatin,1
+phenotype,Allele C is associated with metabolism of efavirenz in people with HIV as compared to allele T.,,,pgx_statement,drug=efavirenz,1
+phenotype,Allele C is associated with trough concentration of tacrolimus in people with Kidney Transplantation and Transplantation as compared to allele G.,,,pgx_statement,drug=tacrolimus,1
+phenotype,Allele C is not associated with concentrations of lopinavir in people with HIV.,,,pgx_statement,drug=lopinavir,1
+phenotype,Allele C is not associated with concentrations of lumefantrine in women with Malaria and Pregnancy as compared to allele T.,,,pgx_statement,drug=lumefantrine,2
+phenotype,Allele C is not associated with decreased dose of warfarin as compared to allele T.,,,pgx_statement,drug=warfarin,1
+phenotype,Allele C is not associated with response to atenolol in people with Hypertension as compared to allele T.,,,pgx_statement,drug=atenolol,2
+phenotype,Allele C is not associated with response to bevacizumab in women with Breast Neoplasms as compared to allele T.,,,pgx_statement,drug=bevacizumab,2
+phenotype,Allele C is not associated with response to buprenorphine in people with Opioid-Related Disorders as compared to allele A.,,,pgx_statement,drug=buprenorphine,1
+phenotype,Allele C is not associated with response to citalopram in people with Depression as compared to allele T.,,,pgx_statement,drug=citalopram,1
+phenotype,"Allele C is not associated with response to citalopram in people with Depressive Disorder, Major as compared to allele G.",,,pgx_statement,drug=citalopram,2
+phenotype,"Allele C is not associated with response to citalopram in people with Depressive Disorder, Major as compared to allele T.",,,pgx_statement,drug=citalopram,1
+phenotype,Allele C is not associated with response to clozapine in people with Schizophrenia as compared to allele T.,,,pgx_statement,drug=clozapine,1
+phenotype,Allele C is not associated with response to hydrochlorothiazide in people with Hypertension as compared to allele G.,,,pgx_statement,drug=hydrochlorothiazide,1
+phenotype,Allele C is not associated with response to lumefantrine in women with Malaria and Pregnancy as compared to allele T.,,,pgx_statement,drug=lumefantrine,1
+phenotype,Allele C is not associated with response to methadone in people with Opioid-Related Disorders as compared to allele A.,,,pgx_statement,drug=methadone,1
+phenotype,Allele C is not associated with response to trandolapril in people with Hypertension as compared to allele A.,,,pgx_statement,drug=trandolapril,1
+phenotype,Allele G is associated with concentrations of efavirenz in people with HIV as compared to allele A.,,,pgx_statement,drug=efavirenz,1
+phenotype,Allele G is associated with decreased dose of warfarin as compared to allele A.,,,pgx_statement,drug=warfarin,2
+phenotype,Allele G is associated with decreased dose of warfarin as compared to allele C.,,,pgx_statement,drug=warfarin,4
+phenotype,Allele G is associated with decreased dose of warfarin in Pulmonary Embolism as compared to allele C.,,,pgx_statement,drug=warfarin,1
+phenotype,Allele G is associated with decreased dose of warfarin.,,,pgx_statement,drug=warfarin,1
+phenotype,Allele G is associated with decreased metabolism of phenytoin in people with no disease as compared to genotype CC.,,,pgx_statement,drug=phenytoin,1
+phenotype,Allele G is associated with increased concentrations of efavirenz in people with HIV as compared to allele A.,,,pgx_statement,drug=efavirenz,1
+phenotype,Allele G is associated with increased dose of acenocoumarol in people with Atrial Fibrillation as compared to allele A.,,,pgx_statement,drug=acenocoumarol,1
+phenotype,Allele G is associated with increased dose of warfarin.,,,pgx_statement,drug=warfarin,2
+phenotype,Allele G is associated with increased exposure to rosuvastatin in healthy individuals as compared to allele A.,,,pgx_statement,drug=rosuvastatin,2
+phenotype,Allele G is associated with increased metabolism of zidovudine as compared to allele A.,,,pgx_statement,drug=zidovudine,1
+phenotype,Allele G is associated with resistance to clopidogrel in people with Acute coronary syndrome as compared to allele A.,,,pgx_statement,,1
+phenotype,"Allele G is not associated with concentrations of efavirenz in people with HIV as compared to genotypes G,del + del,del.",,,pgx_statement,drug=efavirenz,1
+phenotype,Allele G is not associated with dose of morphine in people with Pain as compared to allele A.,,,pgx_statement,drug=morphine,3
+phenotype,Allele G is not associated with increased concentrations of efavirenz in children with HIV as compared to allele A.,,,pgx_statement,drug=efavirenz,1
+phenotype,Allele G is not associated with increased response to salbutamol in people with Asthma as compared to allele A.,,,pgx_statement,drug=salbutamol,1
+phenotype,Allele G is not associated with metabolism of cotinine in people with Tobacco Use Disorder as compared to allele A.,,,pgx_statement,drug=cotinine,1
+phenotype,Allele G is not associated with metabolism of nicotine as compared to allele C.,,,pgx_statement,drug=nicotine,1
+phenotype,Allele G is not associated with metabolism of nicotine in people with Tobacco Use Disorder as compared to allele A.,,,pgx_statement,drug=nicotine,1
+phenotype,Allele G is not associated with response to bevacizumab in women with Breast Neoplasms as compared to allele A.,,,pgx_statement,drug=bevacizumab,3
+phenotype,Allele G is not associated with response to buprenorphine in people with Opioid-Related Disorders as compared to allele A.,,,pgx_statement,drug=buprenorphine,1
+phenotype,Allele G is not associated with response to hydrochlorothiazide in people with Hypertension as compared to allele A.,,,pgx_statement,drug=hydrochlorothiazide,1
+phenotype,Allele G is not associated with response to methadone in people with Opioid-Related Disorders as compared to allele A.,,,pgx_statement,drug=methadone,1
+phenotype,Allele T (assigned as poor metabolizer phenotype) is associated with decreased metabolism of efavirenz in people with HIV Infections as compared to allele G (assigned as extensive metabolizer phenotype) .,,,pgx_statement,drug=efavirenz,1
+phenotype,Allele T is associated with decreased clearance of carbamazepine in people with Epilepsy as compared to allele C.,,,pgx_statement,drug=carbamazepine,1
+phenotype,Allele T is associated with decreased dose of warfarin as compared to allele C.,,,pgx_statement,drug=warfarin,7
+phenotype,Allele T is associated with decreased exposure to rosuvastatin in healthy individuals as compared to allele C.,,,pgx_statement,drug=rosuvastatin,4
+phenotype,Allele T is associated with decreased exposure to rosuvastatin in healthy individuals as compared to allele G.,,,pgx_statement,drug=rosuvastatin,1
+phenotype,Allele T is associated with decreased metabolism of efavirenz in people with HIV.,,,pgx_statement,drug=efavirenz,1
+phenotype,Allele T is associated with decreased response to allopurinol in people with Gout as compared to allele G.,,,pgx_statement,drug=allopurinol,1
+phenotype,Allele T is associated with decreased response to lumefantrine in women with Malaria and Pregnancy as compared to allele C.,,,pgx_statement,drug=lumefantrine,1
+phenotype,Allele T is associated with decreased response to warfarin as compared to allele C.,,,pgx_statement,drug=warfarin,1
+phenotype,Allele T is associated with increased concentrations of efavirenz in people with HIV as compared to allele C.,,,pgx_statement,drug=efavirenz,1
+phenotype,Allele T is associated with increased concentrations of efavirenz in people with HIV as compared to allele G.,,,pgx_statement,drug=efavirenz,4
+phenotype,Allele T is associated with increased concentrations of nevirapine in women as compared to allele G.,,,pgx_statement,drug=nevirapine,1
+phenotype,Allele T is associated with increased dose of acenocoumarol in people with Atrial Fibrillation as compared to allele C.,,,pgx_statement,drug=acenocoumarol,1
+phenotype,Allele T is associated with increased dose of warfarin as compared to allele C.,,,pgx_statement,drug=warfarin,11
+phenotype,Allele T is associated with increased dose of warfarin.,,,pgx_statement,drug=warfarin,1
+phenotype,Allele T is associated with increased exposure to rosuvastatin in healthy individuals as compared to allele C.,,,pgx_statement,drug=rosuvastatin,1
+phenotype,Allele T is associated with increased metabolism of phenytoin in people with no disease as compared to genotype CC.,,,pgx_statement,drug=phenytoin,1
+phenotype,Allele T is associated with trough concentration of tacrolimus in people with Kidney Transplantation and Transplantation as compared to allele C.,,,pgx_statement,drug=tacrolimus,1
+phenotype,Allele T is not associated with concentrations of lumefantrine in women with Malaria and Pregnancy as compared to allele G.,,,pgx_statement,drug=lumefantrine,1
+phenotype,Allele T is not associated with decreased dose of warfarin as compared to allele C.,,,pgx_statement,drug=warfarin,1
+phenotype,Allele T is not associated with decreased dose of warfarin as compared to allele G.,,,pgx_statement,drug=warfarin,1
+phenotype,Allele T is not associated with dose of morphine in people with Pain as compared to allele C.,,,pgx_statement,drug=morphine,1
+phenotype,Allele T is not associated with response to atenolol in people with Hypertension as compared to allele C.,,,pgx_statement,drug=atenolol,2
+phenotype,Allele T is not associated with response to bevacizumab in women with Breast Neoplasms as compared to allele G.,,,pgx_statement,drug=bevacizumab,2
+phenotype,Allele T is not associated with response to buprenorphine in people with Opioid-Related Disorders as compared to allele C.,,,pgx_statement,drug=buprenorphine,1
+phenotype,Allele T is not associated with response to hydrochlorothiazide in people with Hypertension as compared to allele C.,,,pgx_statement,drug=hydrochlorothiazide,2
+phenotype,"Allele T is not associated with response to imatinib in people with Leukemia, Myelogenous, Chronic, BCR-ABL Positive as compared to allele A.",,,pgx_statement,drug=imatinib,1
+phenotype,Allele T is not associated with response to lumefantrine in women with Malaria and Pregnancy as compared to allele C.,,,pgx_statement,drug=lumefantrine,1
+phenotype,Allele T is not associated with response to lumefantrine in women with Malaria and Pregnancy as compared to allele G.,,,pgx_statement,drug=lumefantrine,1
+phenotype,Allele T is not associated with response to methadone in people with Opioid-Related Disorders as compared to allele C.,,,pgx_statement,drug=methadone,1
+phenotype,Allele del is associated with decreased dose of warfarin in Pulmonary Embolism as compared to allele A.,,,pgx_statement,drug=warfarin,1
+phenotype,CYP1A2 *1K is associated with decreased metabolism of caffeine in healthy individuals.,,,pgx_statement,drug=caffeine,1
+phenotype,"CYP2A6 *17,*20 is associated with decreased metabolism of nicotine in healthy individuals as compared to CYP2A6 *1A,*1A.",,,pgx_statement,drug=nicotine,3
+phenotype,"CYP2A6 *1A,*20 is associated with decreased metabolism of nicotine in healthy individuals as compared to CYP2A6 *1A,*1A.",,,pgx_statement,drug=nicotine,2
+phenotype,CYP2A6 *1X2B is associated with increased metabolism of nicotine as compared to CYP2A6 *1A.,,,pgx_statement,drug=nicotine,2
+phenotype,CYP2A6 *2 is associated with decreased metabolism of efavirenz in people with HIV.,,,pgx_statement,drug=efavirenz,1
+phenotype,"CYP2A6 *4A,*17 + *9,*26 are associated with decreased metabolism of nicotine.",,,pgx_statement,drug=nicotine,4
+phenotype,"CYP2B6 *1,*1 is associated with increased metabolism of efavirenz in people with HIV as compared to CYP2B6 *6,*6.",,,pgx_statement,drug=efavirenz,2
+phenotype,"CYP2B6 *1,*18 is associated with decreased metabolism of efavirenz in people with HIV.",,,pgx_statement,drug=efavirenz,2
+phenotype,"CYP2B6 *1,*6 + *1,*18 is associated with decreased metabolism of bupropion in people with Tobacco Use Disorder as compared to CYP2B6 *1,*1 + *1,*4 + *1,*5 + *1,*22 + *22,*22.",,,pgx_statement,drug=bupropion,6
+phenotype,"CYP2B6 *1,*6 is associated with increased metabolism of efavirenz in people with HIV as compared to CYP2B6 *6,*6.",,,pgx_statement,drug=efavirenz,2
+phenotype,"CYP2B6 *1,*9 is associated with decreased metabolism of efavirenz in people with HIV.",,,pgx_statement,drug=efavirenz,2
+phenotype,"CYP2B6 *11 is associated with decreased clearance of efavirenz in healthy individuals as compared to CYP2B6 *1,*1.",,,pgx_statement,drug=efavirenz,2
+phenotype,"CYP2B6 *6 is associated with decreased clearance of efavirenz in healthy individuals as compared to CYP2B6 *1,*1.",,,pgx_statement,drug=efavirenz,2
+phenotype,"CYP2B6 *6 is associated with increased concentrations of efavirenz in people with HIV as compared to CYP2B6 *1,*1.",,,pgx_statement,drug=efavirenz,2
+phenotype,CYP2B6 *6 is associated with increased trough concentration of efavirenz in people with HIV and Tuberculosis as compared to CYP2B6 *1.,,,pgx_statement,drug=efavirenz,2
+phenotype,CYP2B6 *6 is associated with metabolism of efavirenz in people with HIV.,,,pgx_statement,drug=efavirenz,1
+phenotype,"CYP2B6 *6,*6 + *6,*18 is associated with decreased metabolism of bupropion in people with Tobacco Use Disorder as compared to CYP2B6 *1,*1 + *1,*4 + *1,*5 + *1,*22 + *22,*22.",,,pgx_statement,drug=bupropion,6
+phenotype,"CYP2B6 *6,*6 is associated with decreased metabolism of efavirenz in people with HIV.",,,pgx_statement,drug=efavirenz,1
+phenotype,"CYP2B6 *6,*6 is associated with increased concentrations of efavirenz in people with HIV as compared to CYP2B6 *1,*1.",,,pgx_statement,drug=efavirenz,2
+phenotype,"CYP2C19 *1,*17 is associated with decreased concentrations of voriconazole.",,,pgx_statement,drug=voriconazole,2
+phenotype,CYP2C19 *2 + *17 are not associated with response to bupropion in people with Tobacco Use Disorder as compared to CYP2C19 *1.,,,pgx_statement,drug=bupropion,2
+phenotype,"CYP2C9 *1,*1 is associated with increased dose of acenocoumarol.",,,pgx_statement,drug=acenocoumarol,2
+phenotype,"CYP2C9 *1,*11 is not associated with decreased metabolism of losartan in healthy individuals as compared to CYP2C9 *1,*1.",,,pgx_statement,drug=losartan,2
+phenotype,"CYP2C9 *1,*2 + *2,*2 are associated with decreased dose of warfarin as compared to CYP2C9 *1,*1.",,,pgx_statement,drug=warfarin,2
+phenotype,"CYP2C9 *1,*2 is not associated with dose of acenocoumarol.",,,pgx_statement,drug=acenocoumarol,2
+phenotype,"CYP2C9 *1,*3 + *3,*3 are associated with decreased dose of warfarin as compared to CYP2C9 *1,*1.",,,pgx_statement,drug=warfarin,2
+phenotype,"CYP2C9 *1,*3 is not associated with dose of acenocoumarol.",,,pgx_statement,drug=acenocoumarol,2
+phenotype,"CYP2C9 *1,*5 + *5,*6 is associated with decreased metabolism of losartan in healthy individuals as compared to CYP2C9 *1,*1.",,,pgx_statement,drug=losartan,3
+phenotype,"CYP2C9 *1,*6 is associated with decreased metabolism of losartan in healthy individuals as compared to CYP2C9 *1,*1.",,,pgx_statement,drug=losartan,2
+phenotype,"CYP2C9 *1,*8 + *8,*8 are associated with decreased clearance of warfarin as compared to CYP2C9 *1,*1.",,,pgx_statement,drug=warfarin,2
+phenotype,"CYP2C9 *1,*8 is not associated with decreased metabolism of losartan in healthy individuals as compared to CYP2C9 *1,*1.",,,pgx_statement,drug=losartan,2
+phenotype,CYP2C9 *11 + *2 + *3 + *5 + *6 is associated with decreased dose of warfarin as compared to CYP2C9 *1.,,,pgx_statement,drug=warfarin,14
+phenotype,CYP2C9 *11 is not associated with increased response to acenocoumarol as compared to CYP2C9 *1.,,,pgx_statement,drug=acenocoumarol,1
+phenotype,"CYP2C9 *2 + *3 + *5 + *6 + *11 are associated with decreased dose of warfarin as compared to CYP2C9 *1,*1.",,,pgx_statement,drug=warfarin,8
+phenotype,"CYP2C9 *2 + *3 + *5 + *8 + *11 are associated with decreased dose of warfarin as compared to CYP2C9 *1,*1.",,,pgx_statement,drug=warfarin,11
+phenotype,"CYP2C9 *2 + *3 are associated with decreased dose of warfarin as compared to CYP2C9 *1,*1.",,,pgx_statement,drug=warfarin,4
+phenotype,"CYP2C9 *2 + *6 + *5 + *11 is associated with decreased dose of warfarin as compared to CYP2C9 *1,*1 + *1,*8 + *1,*9 + *9,*9.",,,pgx_statement,drug=warfarin,7
+phenotype,"CYP2C9 *2 + *6 + *5 + *11 is associated with decreased dose of warfarin as compared to CYP2C9 *1,*1.",,,pgx_statement,drug=warfarin,5
+phenotype,CYP2C9 *2 is associated with decreased dose of acenocoumarol in people with Atrial Fibrillation as compared to CYP2C9 *1.,,,pgx_statement,drug=acenocoumarol,2
+phenotype,"CYP2C9 *3 is associated with decreased dose of acenocoumarol in people with Atrial Fibrillation, Atrial Flutter or Venous Thrombosis as compared to CYP2C9 *1.",,,pgx_statement,drug=acenocoumarol,2
+phenotype,"CYP2C9 *5 + *6 + *11 are associated with decreased dose of warfarin as compared to CYP2C9 *1,*1.",,,pgx_statement,drug=warfarin,4
+phenotype,CYP2C9 *5 is not associated with increased response to acenocoumarol as compared to CYP2C9 *1.,,,pgx_statement,drug=acenocoumarol,1
+phenotype,CYP2C9 *6 is not associated with increased response to acenocoumarol as compared to CYP2C9 *1.,,,pgx_statement,drug=acenocoumarol,1
+phenotype,"CYP2C9 *6,*6 is associated with decreased dose of warfarin.",,,pgx_statement,drug=warfarin,1
+phenotype,CYP2C9 *8 is not associated with increased response to acenocoumarol as compared to CYP2C9 *1.,,,pgx_statement,drug=acenocoumarol,1
+phenotype,"CYP2C9 *8,*8 is associated with decreased dose of warfarin as compared to CYP2C9 *1,*1.",,,pgx_statement,drug=warfarin,2
+phenotype,CYP2C9 *9 is not associated with increased response to acenocoumarol as compared to CYP2C9 *1.,,,pgx_statement,drug=acenocoumarol,1
+phenotype,"CYP2C9 *9,*11 + *5,*8 are associated with decreased metabolism of acenocoumarol in healthy individuals as compared to CYP2C9 *1,*1.",,,pgx_statement,drug=acenocoumarol,5
+phenotype,"CYP2D6 *17 is associated with decreased metabolism of codeine in people with Anemia, Sickle Cell.",,,pgx_statement,drug=codeine,1
+phenotype,CYP2D6 *17 is associated with decreased metabolism of dextromethorphan in healthy individuals as compared to CYP2D6 *1.,,,pgx_statement,drug=dextromethorphan,2
+phenotype,"CYP2D6 *17 is associated with decreased response to codeine in children with Anemia, Sickle Cell as compared to CYP2D6 *1.",,,pgx_statement,drug=codeine,2
+phenotype,"CYP2D6 *2,*101 is associated with decreased metabolism of dextromethorphan in healthy individuals.",,,pgx_statement,drug=dextromethorphan,2
+phenotype,"CYP2D6 *2,*36 (assigned as extensive metabolizer phenotype) is not associated with decreased metabolism of dextromethorphan.",,,pgx_statement,drug=dextromethorphan,2
+phenotype,"CYP2D6 *2,*41 is associated with increased concentrations of hydrocodone.",,,pgx_statement,drug=hydrocodone,2
+phenotype,CYP2D6 *29 is associated with decreased metabolism of dextromethorphan in healthy individuals as compared to CYP2D6 *1.,,,pgx_statement,drug=dextromethorphan,2
+phenotype,"CYP2D6 *29,*29 is associated with decreased metabolism of codeine or debrisoquine in healthy individuals as compared to CYP2D6 *1,*1 + *1,*2.",,,pgx_statement,drug=codeine,3
+phenotype,"CYP2D6 *29,*29 is associated with decreased metabolism of dextromethorphan or metoprolol in healthy individuals as compared to CYP2D6 *1,*1 + *1,*2.",,,pgx_statement,drug=dextromethorphan,3
+phenotype,"CYP2D6 *3,*4xN (assigned as poor metabolizers phenotype) is associated with decreased metabolism of dextromethorphan in healthy individuals.",,,pgx_statement,drug=dextromethorphan,2
+phenotype,"CYP2D6 *4 is associated with decreased response to codeine in children with Anemia, Sickle Cell as compared to CYP2D6 *1.",,,pgx_statement,drug=codeine,2
+phenotype,"CYP2D6 *4,*36 (assigned as poor metabolizers phenotype) is associated with decreased metabolism of dextromethorphan.",,,pgx_statement,drug=dextromethorphan,2
+phenotype,"CYP2D6 *40 is associated with decreased response to codeine in children with Anemia, Sickle Cell as compared to CYP2D6 *1.",,,pgx_statement,drug=codeine,2
+phenotype,"CYP2D6 *40,*42 (assigned as poor metabolizers phenotype) is associated with decreased metabolism of dextromethorphan in healthy individuals.",,,pgx_statement,drug=dextromethorphan,2
+phenotype,"CYP2D6 *4xN,*36 (assigned as poor metabolizers phenotype) is associated with decreased metabolism of dextromethorphan.",,,pgx_statement,drug=dextromethorphan,2
+phenotype,"CYP2D6 *4xN,*56 is associated with decreased metabolism of dextromethorphan.",,,pgx_statement,drug=dextromethorphan,2
+phenotype,"CYP2D6 *5 is associated with decreased response to codeine in children with Anemia, Sickle Cell as compared to CYP2D6 *1.",,,pgx_statement,drug=codeine,2
+phenotype,"CYP2D6 *5,*100 (assigned as poor metabolizers phenotype) is associated with decreased metabolism of dextromethorphan in healthy individuals.",,,pgx_statement,drug=dextromethorphan,2
+phenotype,"CYP2D6 *5,*17 is associated with decreased metabolism of codeine, debrisoquine, dextromethorphan or metoprolol in healthy individuals as compared to CYP2D6 *17,*17 + *1,*1.",,,pgx_statement,drug=codeine,3
+phenotype,"CYP2D6 *6 is associated with decreased response to codeine in children with Anemia, Sickle Cell as compared to CYP2D6 *1.",,,pgx_statement,drug=codeine,2
+phenotype,"CYP2D6 *6,*40 + *4,*40 (assigned as poor metabolizers phenotype) is associated with decreased metabolism of dextromethorphan in healthy individuals.",,,pgx_statement,drug=dextromethorphan,3
+phenotype,"CYP3A4 *1,*1B is associated with decreased dose-adjusted trough concentrations of tacrolimus in people with Kidney Transplantation as compared to CYP3A4 *1,*1.",,,pgx_statement,drug=tacrolimus,2
+phenotype,"CYP3A4 *1,*1B is associated with increased dose of buprenorphine in people with Opioid-Related Disorders.",,,pgx_statement,drug=buprenorphine,2
+phenotype,"CYP3A4 *1,*22 + *22,*22 is associated with concentrations of simvastatin as compared to CYP3A4 *1,*1.",,,pgx_statement,drug=simvastatin,2
+phenotype,"CYP3A5 *1A,*1A + *1A,*3A + *1A,*6 + *1A,*7 is associated with increased dose of tacrolimus in people with Kidney Transplantation as compared to CYP3A5 *3A,*3A + *3A,*6 + *3A,*7 + *6,*6 + *6,*7 + *7,*7.",,,pgx_statement,drug=tacrolimus,4
+phenotype,"CYP3A5 *1A,*1A + *1A,*3A + *1A,*6 is associated with increased concentrations of tacrolimus in people with Kidney Transplantation as compared to CYP3A5 *3A,*3A + *3A,*6 + *6,*6.",,,pgx_statement,drug=tacrolimus,3
+phenotype,"CYP3A5 *1A,*1A + *1A,*3A + *1A,*6 is associated with increased dose of tacrolimus in people with Kidney Transplantation as compared to CYP3A5 *3A,*3A + *3A,*6 + *6,*6.",,,pgx_statement,drug=tacrolimus,3
+phenotype,"CYP3A5 *1A,*1A + *1A,*3A is associated with decreased dose-adjusted trough concentrations of tacrolimus in people with Kidney Transplantation as compared to CYP3A5 *3A,*3A.",,,pgx_statement,drug=tacrolimus,2
+phenotype,CYP3A5 *3A + *6 + *7 are associated with decreased clearance of tacrolimus in people with Kidney Transplantation.,,,pgx_statement,drug=tacrolimus,3
+phenotype,"CYP3A5 *3A,*3A is associated with decreased clearance of carbamazepine in people with Epilepsy as compared to CYP3A5 *1A,*1A + *1A,*3A.",,,pgx_statement,drug=carbamazepine,2
+phenotype,Genotype AA is associated with decreased clearance of carbamazepine in people with Epilepsy as compared to genotypes AG + GG.,,,pgx_statement,drug=carbamazepine,1
+phenotype,Genotype AA is associated with decreased metabolism of nelfinavir in people with HIV Infections as compared to genotype GG.,,,pgx_statement,drug=nelfinavir,1
+phenotype,Genotype AA is associated with decreased response to bupropion in smokers as compared to genotypes AG + GG.,,,pgx_statement,drug=bupropion,1
+phenotype,Genotype AA is associated with increased metabolism of acetaminophen in healthy individuals as compared to genotypes AC + CC.,,,pgx_statement,drug=acetaminophen,1
+phenotype,Genotype AA is not associated with concentrations of efavirenz in people with HIV as compared to genotypes AC + CC.,,,pgx_statement,drug=efavirenz,1
+phenotype,Genotype AA is not associated with concentrations of efavirenz in people with HIV as compared to genotypes AG + GG.,,,pgx_statement,drug=efavirenz,2
+phenotype,Genotype AA is not associated with dose of warfarin as compared to genotypes AG + GG.,,,pgx_statement,drug=warfarin,1
+phenotype,Genotype AA is not associated with metabolism of efavirenz in people with HIV Infections as compared to genotype GG.,,,pgx_statement,drug=efavirenz,1
+phenotype,Genotype AC is associated with decreased metabolism of efavirenz in people with HIV Infections as compared to genotype AA.,,,pgx_statement,drug=efavirenz,1
+phenotype,Genotype AG is associated with increased metabolism of carbamazepine in people with Epilepsy as compared to genotype AA.,,,pgx_statement,drug=carbamazepine,1
+phenotype,Genotype AG is not associated with concentrations of tacrolimus in people with Kidney Transplantation as compared to genotype GG.,,,pgx_statement,drug=tacrolimus,1
+phenotype,Genotype AT is associated with increased clearance of warfarin as compared to genotype AA.,,,pgx_statement,drug=warfarin,2
+phenotype,Genotype AT is associated with increased dose of warfarin as compared to genotype AA.,,,pgx_statement,drug=warfarin,2
+phenotype,Genotype CC (assigned as deficiency phenotype) is not associated with concentrations of atazanavir in people with HIV as compared to genotypes CT + TT.,,,pgx_statement,drug=atazanavir,1
+phenotype,Genotype CC is associated with decreased response to buprenorphine in people with Opioid-Related Disorders as compared to genotypes CT + TT.,,,pgx_statement,drug=buprenorphine,4
+phenotype,Genotype CC is associated with decreased response to metoprolol in men with hypertensive nephrosclerosis as compared to genotype TT.,,,pgx_statement,drug=metoprolol,1
+phenotype,Genotype CC is associated with increased concentrations of efavirenz in people with HIV as compared to genotypes CT + TT.,,,pgx_statement,drug=efavirenz,1
+phenotype,Genotype CC is associated with increased dose of acenocoumarol as compared to genotype CT.,,,pgx_statement,drug=acenocoumarol,1
+phenotype,Genotype CC is associated with increased response to methadone in people with Opioid-Related Disorders as compared to genotypes CT + TT.,,,pgx_statement,drug=methadone,1
+phenotype,Genotype CC is associated with increased response to nevirapine in people with HIV as compared to genotypes AA + AC.,,,pgx_statement,drug=nevirapine,1
+phenotype,Genotype CC is not associated with concentrations of efavirenz in people with HIV as compared to genotypes AA + AC.,,,pgx_statement,drug=efavirenz,1
+phenotype,Genotype CC is not associated with concentrations of efavirenz in people with HIV as compared to genotypes CT + TT.,,,pgx_statement,drug=efavirenz,6
+phenotype,Genotype CC is not associated with decreased clearance of nevirapine in people with HIV as compared to genotypes CT + TT.,,,pgx_statement,drug=nevirapine,1
+phenotype,Genotype CC is not associated with decreased response to metoprolol in women with hypertensive nephrosclerosis as compared to genotype TT.,,,pgx_statement,drug=metoprolol,1
+phenotype,Genotype CC is not associated with dose of warfarin as compared to genotypes CT + TT.,,,pgx_statement,drug=warfarin,1
+phenotype,Genotype CC is not associated with response to methadone in people with Opioid-Related Disorders as compared to genotypes CT + TT.,,,pgx_statement,drug=methadone,1
+phenotype,Genotype CT (assigned as deficiency phenotype) is associated with decreased concentrations of atazanavir in people with HIV as compared to genotypes CC + TT.,,,pgx_statement,drug=atazanavir,1
+phenotype,Genotype CT (assigned as deficiency phenotype) is not associated with concentrations of atazanavir in people with HIV as compared to genotype TT.,,,pgx_statement,drug=atazanavir,1
+phenotype,Genotype CT is associated with decreased clearance of nevirapine in people with HIV as compared to genotype TT.,,,pgx_statement,drug=nevirapine,1
+phenotype,Genotype CT is associated with decreased concentrations of levonorgestrel in women with HIV as compared to genotype CC.,,,pgx_statement,drug=levonorgestrel,1
+phenotype,Genotype CT is associated with decreased dose of warfarin as compared to genotype TT.,,,pgx_statement,drug=warfarin,1
+phenotype,Genotype CT is associated with decreased response to metoprolol in women with hypertensive nephrosclerosis as compared to genotype CC.,,,pgx_statement,drug=metoprolol,1
+phenotype,Genotype CT is associated with increased concentrations of efavirenz in children with HIV as compared to genotype TT.,,,pgx_statement,drug=efavirenz,4
+phenotype,Genotype CT is not associated with decreased response to metoprolol in men with hypertensive nephrosclerosis as compared to genotype CC.,,,pgx_statement,drug=metoprolol,1
+phenotype,Genotype CT is not associated with increased discontinuation of atazanavir as compared to genotype CC.,,,pgx_statement,,1
+phenotype,Genotype DEL is associated with decreased dose of warfarin.,,,pgx_statement,drug=warfarin,1
+phenotype,Genotype DEL is associated with decreased metabolism of phenytoin in people with no disease as compared to genotype AA.,,,pgx_statement,drug=phenytoin,1
+phenotype,Genotype DEL is not associated with increased response to clozapine in people with Schizophrenia as compared to allele G.,,,pgx_statement,drug=clozapine,1
+phenotype,Genotype GG (assigned as deficiency phenotype) is not associated with concentrations of atazanavir in people with HIV as compared to genotypes AA + AG.,,,pgx_statement,drug=atazanavir,1
+phenotype,Genotype GG is associated with decreased metabolism of efavirenz in people with HIV Infections as compared to genotype AA.,,,pgx_statement,drug=efavirenz,1
+phenotype,Genotype GG is associated with decreased metabolism of efavirenz in people with HIV Infections as compared to genotypes AA + AG.,,,pgx_statement,drug=efavirenz,1
+phenotype,Genotype GG is associated with increased metabolism of efavirenz in people with HIV Infections as compared to genotype AA.,,,pgx_statement,drug=efavirenz,1
+phenotype,Genotype GG is associated with increased response to risperidone in people with Schizophrenia as compared to genotypes TT + GT.,,,pgx_statement,drug=risperidone,1
+phenotype,Genotype GG is not associated with concentrations of efavirenz in people with HIV as compared to genotypes AA + AG.,,,pgx_statement,drug=efavirenz,1
+phenotype,Genotype GG is not associated with dose of warfarin in Pulmonary Embolism as compared to allele C.,,,pgx_statement,drug=warfarin,1
+phenotype,Genotype GG is not associated with metabolism of cotinine in people with Tobacco Use Disorder as compared to genotype GT.,,,pgx_statement,drug=cotinine,1
+phenotype,Genotype GG is not associated with metabolism of efavirenz in people with HIV Infections as compared to genotype AG.,,,pgx_statement,drug=efavirenz,1
+phenotype,Genotype GG is not associated with metabolism of nicotine in people with Tobacco Use Disorder as compared to genotype GT.,,,pgx_statement,drug=nicotine,1
+phenotype,Genotype GT is associated with decreased response to clozapine in people with Schizophrenia as compared to genotypes GG + TT.,,,pgx_statement,drug=clozapine,1
+phenotype,Genotype TC is associated with increased response to haloperidol in people with Schizophrenia as compared to genotype CC.,,,pgx_statement,drug=haloperidol,1
+phenotype,Genotype TT (assigned as poor metabolizer phenotype) is associated with decreased metabolism of efavirenz in people with HIV Infections as compared to genotype GG (assigned as extensive metabolizer phenotype) .,,,pgx_statement,drug=efavirenz,1
+phenotype,Genotype TT is associated with decreased clearance of efavirenz in children with HIV Infections as compared to genotype GG.,,,pgx_statement,drug=efavirenz,1
+phenotype,Genotype TT is associated with decreased metabolism of carbamazepine in people with Epilepsy as compared to genotype CT.,,,pgx_statement,drug=carbamazepine,1
+phenotype,Genotype TT is associated with decreased metabolism of carbamazepine in people with Epilepsy as compared to genotypes CC + CT.,,,pgx_statement,drug=carbamazepine,1
+phenotype,Genotype TT is associated with decreased response to atorvastatin in people with Hypercholesterolemia as compared to genotypes CC + CT.,,,pgx_statement,drug=atorvastatin,1
+phenotype,Genotype TT is associated with increased clearance of carbamazepine in people with Epilepsy as compared to genotypes CC + CT.,,,pgx_statement,drug=carbamazepine,1
+phenotype,Genotype TT is associated with increased concentrations of efavirenz in people with HIV as compared to genotypes GG + GT.,,,pgx_statement,drug=efavirenz,1
+phenotype,Genotype TT is associated with increased concentrations of emtricitabine in people with HIV and Pregnancy as compared to genotypes CC + CT.,,,pgx_statement,drug=emtricitabine,1
+phenotype,Genotype TT is associated with increased concentrations of nevirapine in people with HIV as compared to genotypes GG + GT.,,,pgx_statement,drug=nevirapine,1
+phenotype,Genotype TT is associated with increased discontinuation of atazanavir in people with HIV as compared to genotypes CC + CT.,,,pgx_statement,,1
+phenotype,Genotype TT is associated with increased dose of acenocoumarol as compared to genotype CT.,,,pgx_statement,drug=acenocoumarol,1
+phenotype,Genotype TT is associated with increased metabolism of mephenytoin in people with no disease as compared to genotype CC.,,,pgx_statement,drug=mephenytoin,2
+phenotype,Genotype TT is associated with increased metabolism of omeprazole in people with no disease as compared to genotype CC.,,,pgx_statement,drug=omeprazole,1
+phenotype,Genotype TT is not associated with concentrations of efavirenz in people with HIV as compared to genotypes CC + CT.,,,pgx_statement,drug=efavirenz,1
+phenotype,Genotype TT is not associated with decreased metabolism of acetaminophen in healthy individuals as compared to genotypes CC + CT.,,,pgx_statement,drug=acetaminophen,1
+phenotype,Genotype TT is not associated with decreased response to metoprolol in women with hypertensive nephrosclerosis as compared to genotype GG.,,,pgx_statement,drug=metoprolol,2
+phenotype,Genotype TT is not associated with dose of acenocoumarol as compared to genotype CC.,,,pgx_statement,drug=acenocoumarol,1
+phenotype,Genotype TT is not associated with dose of acenocoumarol as compared to genotype CT.,,,pgx_statement,drug=acenocoumarol,1
+phenotype,Genotype TT is not associated with increased discontinuation of atazanavir as compared to genotype CC.,,,pgx_statement,,1
+phenotype,Genotypes AA + AC are associated with increased dose of warfarin as compared to genotype CC.,,,pgx_statement,drug=warfarin,1
+phenotype,Genotypes AA + AG are associated with decreased clearance of nevirapine in children with HIV as compared to genotype GG.,,,pgx_statement,drug=nevirapine,1
+phenotype,Genotypes AA + AG are associated with decreased dose of warfarin as compared to genotype GG.,,,pgx_statement,drug=warfarin,1
+phenotype,Genotypes AA + AG are associated with increased clearance of carbamazepine in people with Epilepsy as compared to genotype GG.,,,pgx_statement,drug=carbamazepine,2
+phenotype,Genotypes AA + AG are not associated with decreased clearance of nevirapine in people with HIV as compared to genotype GG.,,,pgx_statement,drug=nevirapine,1
+phenotype,Genotypes AA + AG are not associated with increased response to ramipril in people with Hypertension as compared to genotype GG.,,,pgx_statement,drug=ramipril,1
+phenotype,"Genotypes AA + AG is associated with decreased metabolism of nicotine in CYP2A6 reduced, but not normal, metabolizers as compared to genotype GG.",,,pgx_statement,drug=nicotine,1
+phenotype,"Genotypes AA + AG is associated with decreased trough concentration of imatinib in people with Leukemia, Myelogenous, Chronic, BCR-ABL Positive as compared to genotype GG.",,,pgx_statement,drug=imatinib,1
+phenotype,Genotypes AA + AG is associated with increased exposure to methotrexate in children with Precursor Cell Lymphoblastic Leukemia-Lymphoma as compared to genotype GG.,,,pgx_statement,drug=methotrexate,1
+phenotype,Genotypes AA + AG is associated with increased response to ramipril in people with Hypertension as compared to genotype GG.,,,pgx_statement,drug=ramipril,1
+phenotype,Genotypes AA + AG is not associated with concentrations of lopinavir in people with HIV as compared to genotype GG.,,,pgx_statement,drug=lopinavir,2
+phenotype,Genotypes AA + AT is not associated with concentrations of lopinavir in people with HIV as compared to genotype TT.,,,pgx_statement,drug=lopinavir,1
+phenotype,Genotypes AA + GG are associated with increased response to ramipril in people with Hypertension as compared to genotype AG.,,,pgx_statement,drug=ramipril,1
+phenotype,Genotypes AC + CC is associated with decreased dose-adjusted trough concentrations of cyclosporine in people with Kidney Transplantation as compared to genotypes AA + CT.,,,pgx_statement,drug=cyclosporine,1
+phenotype,Genotypes AC + CC is associated with increased dose of cyclosporine in people with Kidney Transplantation as compared to genotypes AA + CT.,,,pgx_statement,drug=cyclosporine,1
+phenotype,Genotypes AG + GG are associated with decreased dose of warfarin as compared to genotype AA.,,,pgx_statement,drug=warfarin,1
+phenotype,Genotypes AG + GG are associated with increased concentrations of efavirenz in children with HIV as compared to genotype AA.,,,pgx_statement,drug=efavirenz,1
+phenotype,Genotypes AG + GG are associated with increased dose of warfarin as compared to genotype AA.,,,pgx_statement,drug=warfarin,2
+phenotype,Genotypes AG + GG are associated with increased response to amlodipine in people with Hypertension as compared to genotype AA.,,,pgx_statement,drug=amlodipine,1
+phenotype,Genotypes AG + GG are not associated with response to amlodipine in men with Hypertension as compared to genotype AA.,,,pgx_statement,drug=amlodipine,1
+phenotype,Genotypes AG + GG are not associated with response to amlodipine in people with Hypertension as compared to genotype AA.,,,pgx_statement,drug=amlodipine,1
+phenotype,Genotypes AG + GG are not associated with response to amlodipine in women with Hypertension as compared to genotype AA.,,,pgx_statement,drug=amlodipine,1
+phenotype,Genotypes AG + GG is associated with increased dose-adjusted trough concentrations of cyclosporine in people with Kidney Transplantation as compared to genotype AA.,,,pgx_statement,drug=cyclosporine,1
+phenotype,Genotypes AG + GG is associated with increased response to cyclosporine in people with Kidney Transplantation as compared to genotype AA.,,,pgx_statement,drug=cyclosporine,1
+phenotype,Genotypes AG + GG is not associated with concentrations of lopinavir in people with HIV as compared to genotype AA.,,,pgx_statement,drug=lopinavir,1
+phenotype,Genotypes CC + CG are not associated with increased response to clozapine in people with Schizophrenia as compared to genotype GG.,,,pgx_statement,drug=clozapine,1
+phenotype,Genotypes CC + CT are not associated with decreased clearance of nevirapine in people with HIV as compared to genotype TT.,,,pgx_statement,drug=nevirapine,1
+phenotype,Genotypes CC + CT is associated with decreased clearance of efavirenz in people with HIV as compared to genotype TT.,,,pgx_statement,drug=efavirenz,1
+phenotype,Genotypes CC + CT is associated with increased trough concentration of efavirenz in people with HIV and Tuberculosis as compared to genotype TT.,,,pgx_statement,drug=efavirenz,1
+phenotype,Genotypes CC + CT is not associated with concentrations of lopinavir in people with HIV as compared to genotype TT.,,,pgx_statement,drug=lopinavir,1
+phenotype,Genotypes CC + TC is associated with increased resistance to prednisone in children with Nephrotic Syndrome as compared to genotype TT.,,,pgx_statement,,1
+phenotype,Genotypes CC + TT are associated with increased response to ramipril in people with Hypertension as compared to genotype CT.,,,pgx_statement,drug=ramipril,1
+phenotype,Genotypes CG + GG are associated with decreased dose of warfarin as compared to genotype CC.,,,pgx_statement,drug=warfarin,2
+phenotype,Genotypes CT + TT are associated with decreased dose of warfarin as compared to genotype CC.,,,pgx_statement,drug=warfarin,10
+phenotype,Genotypes CT + TT are associated with increased dose of warfarin as compared to genotype CC.,,,pgx_statement,drug=warfarin,8
+phenotype,Genotypes CT + TT are associated with increased response to amlodipine in women with Hypertension as compared to genotype CC.,,,pgx_statement,drug=amlodipine,1
+phenotype,Genotypes CT + TT are not associated with decreased clearance of nevirapine in people with HIV as compared to genotype CC.,,,pgx_statement,drug=nevirapine,1
+phenotype,Genotypes CT + TT are not associated with increased response to hydrochlorothiazide in people with Hypertension as compared to genotype CC.,,,pgx_statement,drug=hydrochlorothiazide,1
+phenotype,Genotypes CT + TT are not associated with response to amlodipine in men with Hypertension as compared to genotype CC.,,,pgx_statement,drug=amlodipine,1
+phenotype,Genotypes CT + TT are not associated with response to amlodipine in women with Hypertension as compared to genotype CC.,,,pgx_statement,drug=amlodipine,1
+phenotype,Genotypes CT + TT is associated with decreased metabolism of nicotine as compared to genotype CC.,,,pgx_statement,drug=nicotine,3
+phenotype,"Genotypes CT + TT is associated with increased metabolism of nicotine in CYP2A6 normal, but not reduced, metabolizers as compared to genotype CC.",,,pgx_statement,drug=nicotine,1
+phenotype,Genotypes CT + TT is not associated with concentrations of lopinavir in people with HIV as compared to genotype CC.,,,pgx_statement,drug=lopinavir,1
+phenotype,"Genotypes CT + TT is not associated with increased dose of warfarin in people with Atrial Fibrillation, Cardiomyopathies, heart valve replacement, Peripheral Vascular Diseases, Pulmonary Embolism and Venous Thrombosis as compared to genotype CC.",,,pgx_statement,drug=warfarin,1
+phenotype,"Genotypes GAGAAG,DEL + DEL,DEL are associated with increased clearance of nevirapine in people with HIV as compared to genotype GAGAAG,GAGAAG.",,,pgx_statement,drug=nevirapine,1
+phenotype,Genotypes GT + TT are associated with decreased clearance of nevirapine in people with HIV as compared to genotype GG.,,,pgx_statement,drug=nevirapine,1
+phenotype,Genotypes GT + TT are associated with decreased concentrations of levonorgestrel in women with HIV as compared to genotype GG.,,,pgx_statement,drug=levonorgestrel,1
+phenotype,Genotypes GT + TT are associated with decreased resistance to efavirenz in people with HIV as compared to genotype GG.,,,pgx_statement,,1
+phenotype,Genotypes GT + TT are associated with decreased response to metoprolol in men with hypertensive nephrosclerosis.,,,pgx_statement,drug=metoprolol,1
+phenotype,Genotypes GT + TT are associated with increased concentrations of efavirenz as compared to genotype GG.,,,pgx_statement,drug=efavirenz,1
+phenotype,Genotypes GT + TT are associated with increased concentrations of efavirenz in children with HIV as compared to genotype GG.,,,pgx_statement,drug=efavirenz,9
+phenotype,Genotypes GT + TT are associated with increased concentrations of efavirenz in people with HIV as compared to genotype GG.,,,pgx_statement,drug=efavirenz,1
+phenotype,Genotypes GT + TT are associated with increased concentrations of efavirenz in women with HIV as compared to genotype GG.,,,pgx_statement,drug=efavirenz,1
+phenotype,Genotypes GT + TT is associated with concentrations of efavirenz in people with HIV as compared to genotype GG.,,,pgx_statement,drug=efavirenz,1
+phenotype,Genotypes GT + TT is associated with decreased clearance of efavirenz in people with HIV as compared to genotype GG.,,,pgx_statement,drug=efavirenz,1
+phenotype,Genotypes GT + TT is associated with decreased clearance of nevirapine in people with HIV as compared to genotype GG.,,,pgx_statement,drug=nevirapine,1
+phenotype,Genotypes GT + TT is associated with increased concentrations of efavirenz in people with HIV as compared to genotype GG.,,,pgx_statement,drug=efavirenz,1
+phenotype,Genotypes TT + CT are associated with increased response to clozapine in people with Schizophrenia as compared to genotype CC.,,,pgx_statement,drug=clozapine,1
+phenotype,"Amyotrophic Lateral Sclerosis 2, Juvenile (Disorder)",MONDO:0008780,"amyotrophic lateral sclerosis type 2, juvenile",rescued,"via 'Amyotrophic Lateral Sclerosis 2, Juvenile' (synonym)",1
+phenotype,"Anemia, Sickle Cell",DOID:10923,sickle cell anemia,rescued,via 'Sickle Cell Anemia' (exact),3
+phenotype,"Breast Cancer, Familial",MONDO:0016419,hereditary breast carcinoma,rescued,via 'Familial Breast Cancer' (synonym),1
+phenotype,"Cardiomyopathy, Familial Hypertrophic, 1 (Disorder)",MONDO:0008647,hypertrophic cardiomyopathy 1,rescued,"via 'Cardiomyopathy, Familial Hypertrophic, 1' (synonym)",2
+phenotype,"Cardiomyopathy, Hypertrophic, Familial",MONDO:0024573,familial hypertrophic cardiomyopathy,rescued,via 'Familial Hypertrophic Cardiomyopathy' (exact),6
+phenotype,Central Core Myopathy (Disorder),MONDO:0007294,central core myopathy,rescued,via 'Central Core Myopathy' (exact),1
+phenotype,"Charcot-Marie-Tooth Disease, Type 4A (Disorder)",MONDO:0008961,Charcot-Marie-Tooth disease type 4A,rescued,"via 'Charcot-Marie-Tooth Disease, Type 4A' (normalized)",4
+phenotype,Colorectal Neoplasms,MONDO:0005575,colorectal cancer,rescued,via 'Colorectal cancer' (gwas),2
+phenotype,Cone-Rod Dystrophy 3 (Disorder),MONDO:0011395,cone-rod dystrophy 3,rescued,via 'Cone-Rod Dystrophy 3' (exact),2
+phenotype,"Deafness, Autosomal Dominant 3A (Disorder)",MONDO:0011103,autosomal dominant nonsyndromic hearing loss 3A,rescued,"via 'Deafness, Autosomal Dominant 3A' (synonym)",5
+phenotype,"Deafness, Autosomal Recessive 1A (Disorder)",MONDO:0009076,autosomal recessive nonsyndromic hearing loss 1A,rescued,"via 'Deafness, Autosomal Recessive 1A' (synonym)",13
+phenotype,"Diabetes Mellitus, Non-Insulin-Dependent",MONDO:0005148,type 2 diabetes mellitus,rescued,via 'Non-Insulin-Dependent Diabetes Mellitus' (synonym),43
+phenotype,"Ectodermal Dysplasia 3, Anhidrotic",MONDO:0016535,hypohidrotic ectodermal dysplasia,rescued,via 'Anhidrotic Ectodermal Dysplasia 3' (synonym),1
+phenotype,Elliptocytosis 2 (Disorder),MONDO:0007533,elliptocytosis 2,rescued,via 'Elliptocytosis 2' (exact),6
+phenotype,"Fanconi Anemia, Complementation Group A (Disorder)",MONDO:0009215,Fanconi anemia complementation group A,rescued,"via 'Fanconi Anemia, Complementation Group A' (normalized)",4
+phenotype,Heart Diseases,DOID:114,heart disease,rescued,via 'Heart disease' (exact),1
+phenotype,Hiv Infections,MONDO:0005109,HIV infectious disease,rescued,via 'Hiv infection' (synonym),3
+phenotype,Hypohaptoglobinemia (Disorder),MONDO:0013564,anhaptoglobinemia,rescued,via 'Hypohaptoglobinemia' (synonym),1
+phenotype,"Ichthyosiform Erythroderma, Congenital",HP:0007431,Congenital ichthyosiform erythroderma,rescued,via 'Congenital Ichthyosiform Erythroderma' (exact),2
+phenotype,Inflammatory Bowel Diseases,EFO:0003767; EFO:0000384; EFO:0000729,inflammatory bowel disease; crohn's disease; ulcerative colitis,rescued,via 'Inflammatory Bowel disease' (gwas_multi),3
+phenotype,Juvenile Nephropathic Cystinosis (Disorder),MONDO:0009066,juvenile nephropathic cystinosis,rescued,via 'Juvenile Nephropathic Cystinosis' (exact),1
+phenotype,Liver Diseases,DOID:409,liver disease,rescued,via 'Liver disease' (exact),2
+phenotype,"Malaria, Cerebral, Susceptibility To (Finding)",MONDO:0021024,"malaria, susceptibility to",rescued,"via 'Malaria, Cerebral, Susceptibility To' (synonym)",2
+phenotype,"Malaria, Susceptibility To (Finding)",MONDO:0021024,"malaria, susceptibility to",rescued,"via 'Malaria, Susceptibility To' (exact)",1
+phenotype,"Neoplastic Syndromes, Hereditary",MONDO:0015356,hereditary neoplastic syndrome,rescued,via 'Hereditary Neoplastic Syndromes' (synonym),50
+phenotype,Neurodegeneration With Brain Iron Accumulation (Nbia),MONDO:0018307,neurodegeneration with brain iron accumulation,rescued,via 'Neurodegeneration With Brain Iron Accumulation' (exact),3
+phenotype,Neutrophil Count (Procedure),EFO:0004833,neutrophil count,rescued,via 'Neutrophil Count' (gwas),1
+phenotype,Optic Atrophy 7 (Disorder),DOID:0111437,optic atrophy 7,rescued,via 'Optic Atrophy 7' (exact),2
+phenotype,"Optic Atrophy, Hereditary, Leber",MONDO:0010788,Leber hereditary optic neuropathy,rescued,via 'Leber Hereditary Optic Atrophy' (synonym),2
+phenotype,Osteogenesis Imperfecta Type Iii (Disorder),MONDO:0009804,osteogenesis imperfecta type 3,rescued,via 'Osteogenesis Imperfecta Type Iii' (synonym),1
+phenotype,Parkinsonian Disorders,MONDO:0021095,parkinsonian disorder,rescued,via 'Parkinsonian disorder' (exact),3
+phenotype,"Periodontitis, Juvenile",DOID:0061237,aggressive periodontitis 1,rescued,via 'Juvenile Periodontitis' (synonym),1
+phenotype,"Phenylketonuria, Maternal",MONDO:0016366,maternal phenylketonuria,rescued,via 'Maternal Phenylketonuria' (exact),1
+phenotype,"Respiratory Distress Syndrome, Newborn",MONDO:0700081,newborn respiratory distress syndrome,rescued,via 'Newborn Respiratory Distress Syndrome' (exact),1
+phenotype,Retinitis Pigmentosa 2 (Disorder),MONDO:0010723,retinitis pigmentosa 2,rescued,via 'Retinitis Pigmentosa 2' (exact),1
+phenotype,Retinitis Pigmentosa 38 (Disorder),MONDO:0013469,retinitis pigmentosa 38,rescued,via 'Retinitis Pigmentosa 38' (exact),2
+phenotype,Retinitis Pigmentosa 40 (Disorder),MONDO:0013429,retinitis pigmentosa 40,rescued,via 'Retinitis Pigmentosa 40' (exact),2
+phenotype,"Spastic Paraplegia 30, Autosomal Recessive (Disorder)",DOID:0070646,hereditary spastic paraplegia 30B,rescued,via 'Autosomal Recessive Spastic Paraplegia 30' (synonym),1
+phenotype,"Spastic Paraplegia 5A, Autosomal Recessive (Disorder)",MONDO:0010047,hereditary spastic paraplegia 5A,rescued,"via 'Spastic Paraplegia 5A, Autosomal Recessive' (synonym)",2
+phenotype,Stargardt Disease 1 (Disorder),DOID:0061241,Stargardt disease 1,rescued,via 'Stargardt Disease 1' (exact),8
+phenotype,Stickler Syndrome (Disorder),MONDO:0019354,Stickler syndrome,rescued,via 'Stickler Syndrome' (exact),1
+phenotype,Stomach Neoplasms,DOID:10534,stomach cancer,rescued,via 'Stomach cancer' (exact),1
+phenotype,"Stuttering, Developmental",HP:0025268,Stuttering,rescued,via 'Developmental Stuttering' (gwas),2
+phenotype,"Thrombocythemia, Essential",MONDO:0005029,essential thrombocythemia,rescued,via 'Essential Thrombocythemia' (exact),1
+phenotype,"Tuberculosis, Pulmonary",EFO:1000049,pulmonary tuberculosis,rescued,via 'Pulmonary Tuberculosis' (gwas),1
+phenotype,"Usher Syndrome, Type Ib (Disorder)",DOID:0070655,Usher syndrome type 1B,rescued,"via 'Usher Syndrome, Type Ib' (synonym)",1
+phenotype,"Xanthomatosis, Cerebrotendinous",MONDO:0008948,cerebrotendinous xanthomatosis,rescued,via 'Cerebrotendinous Xanthomatosis' (exact),4
+phenotype,keratitis-ichthyosis-deafness (KID) syndrome,MONDO:0018781,KID syndrome,rescued,via 'keratitis-ichthyosis-deafness syndrome' (synonym),1
+drug,acetaminophen,CHEBI:46195,paracetamol,synonym,,2
+drug,salbutamol,CHEBI:8746,(R)-salbutamol,synonym,,1
+phenotype,21-Hydroxylase Deficiency,MONDO:0008728,classic congenital adrenal hyperplasia due to 21-hydroxylase deficiency,synonym,,3
+phenotype,"46, Xy Disorders Of Sex Development",MONDO:0020040,46 XY differences of sex development,synonym,,1
+phenotype,Acrodermatitis Continua Of Hallopeau,MONDO:0013626,"psoriasis 14, pustular",synonym,,1
+phenotype,Acute Lymphocytic Leukemia,MONDO:0004967,acute lymphoblastic leukemia,synonym,,2
+phenotype,Acute Periodontitis,MONDO:0001028,acute pericementitis,synonym,,1
+phenotype,"Albinism, Oculocutaneous",MONDO:0018910,oculocutaneous albinism,synonym,,4
+phenotype,Arrhythmogenic Right Ventricular Dysplasia,MONDO:0016587,arrhythmogenic right ventricular cardiomyopathy,synonym,,6
+phenotype,Ataxia With Vitamin E Deficiency,MONDO:0010188,familial isolated deficiency of vitamin E,synonym,,5
+phenotype,Auditory Neuropathy Spectrum Disorder,MONDO:0021944,auditory neuropathy,synonym,,1
+phenotype,Avellino Corneal Dystrophy,MONDO:0011855,granular corneal dystrophy type II,synonym,,2
+phenotype,Bifid Nose With Or Without Anorectal And Renal Anomalies,MONDO:0012165,BNAR syndrome,synonym,,2
+phenotype,Bladder Neoplasm,MONDO:0004987,urinary bladder neoplasm,synonym,,3
+phenotype,"Candidiasis, Familial, 2",MONDO:0008905,predisposition to invasive fungal disease due to CARD9 deficiency,synonym,,3
+phenotype,Carcinoma Of Bladder,MONDO:0004986,urinary bladder carcinoma,synonym,,3
+phenotype,"Ceroid Lipofuscinosis, Neuronal, 7",MONDO:0012588,neuronal ceroid lipofuscinosis 7,synonym,,1
+phenotype,"Charcot-Marie-Tooth Disease, Type 4A, Axonal Form",MONDO:0013753,Charcot-Marie-Tooth disease axonal type 2P,synonym,,2
+phenotype,Chronic Obstructive Airway Disease,DOID:3083,chronic obstructive pulmonary disease,synonym,,1
+phenotype,"Colorectal Adenomatous Polyposis, Autosomal Recessive",MONDO:0012041,familial adenomatous polyposis 2,synonym,,2
+phenotype,Congenital Adrenal Hyperplasia Due To 21 Hydroxylase Deficiency,MONDO:0008728,classic congenital adrenal hyperplasia due to 21-hydroxylase deficiency,synonym,,5
+phenotype,Congenital Bilateral Aplasia Of Vas Deferens,MONDO:0018801,congenital bilateral absence of vas deferens,synonym,,1
+phenotype,"Corneal Dystrophy, Lattice Type 3",MONDO:0008777,gelatinous drop-like corneal dystrophy,synonym,,2
+phenotype,"Deafness, Autosomal Dominant 23",MONDO:0011519,autosomal dominant nonsyndromic hearing loss 23,synonym,,1
+phenotype,"Deafness, Autosomal Recessive 10",MONDO:0010987,autosomal recessive nonsyndromic hearing loss 8,synonym,,2
+phenotype,"Deafness, Autosomal Recessive 102",MONDO:0014428,autosomal recessive nonsyndromic hearing loss 102,synonym,,1
+phenotype,"Deafness, Autosomal Recessive 105",MONDO:0012091,autosomal recessive nonsyndromic hearing loss 32,synonym,,2
+phenotype,"Deafness, Autosomal Recessive 31",MONDO:0011767,autosomal recessive nonsyndromic hearing loss 31,synonym,,1
+phenotype,"Deafness, Autosomal Recessive 53",MONDO:0012333,autosomal recessive nonsyndromic hearing loss 53,synonym,,2
+phenotype,"Deafness, Autosomal Recessive 66",MONDO:0012442,autosomal recessive nonsyndromic hearing loss 66,synonym,,2
+phenotype,"Deafness, Autosomal Recessive 79",MONDO:0013215,autosomal recessive nonsyndromic hearing loss 79,synonym,,3
+phenotype,"Deafness, Autosomal Recessive 84A",MONDO:0013249,autosomal recessive nonsyndromic hearing loss 84A,synonym,,1
+phenotype,"Deafness, Childhood-Onset Neurosensory, Autosomal Recessive 8",MONDO:0010987,autosomal recessive nonsyndromic hearing loss 8,synonym,,2
+phenotype,"Diabetes Mellitus, Insulin-Dependent",MONDO:0009100,type 1 diabetes mellitus 1,synonym,,1
+phenotype,Estrogen Resistance,MONDO:0014148,estrogen resistance syndrome,synonym,,1
+phenotype,"Factor V And Factor Viii, Combined Deficiency Of, 2",MONDO:0013331,"factor 5 and Factor VIII, combined deficiency of, 2",synonym,,1
+phenotype,Focal Glomerulosclerosis,DOID:1312,focal segmental glomerulosclerosis,synonym,,1
+phenotype,Gestational Trophoblastic Disease,MONDO:0018944,gestational trophoblastic neoplasm,synonym,,1
+phenotype,"Glaucoma 3, Primary Congenital, A",MONDO:0009277,glaucoma 3A,synonym,,2
+phenotype,"Glutaric Aciduria, Type 1",MONDO:0009281,glutaryl-CoA dehydrogenase deficiency,synonym,,1
+phenotype,Glycogen Storage Disease Iiia,DOID:2748,glycogen storage disease III,synonym,,1
+phenotype,Glycogen Storage Disease Type I,MONDO:0002413,glycogen storage disease I,synonym,,2
+phenotype,Glycogen Storage Disease Type Ii,MONDO:0009290,glycogen storage disease II,synonym,,1
+phenotype,Glycogen Storage Disease Type Iii,MONDO:0009291,glycogen storage disease III,synonym,,6
+phenotype,Gronblad-Strandberg Syndrome,MONDO:0009925,autosomal recessive inherited pseudoxanthoma elasticum,synonym,,7
+phenotype,"Growth Retardation, Alopecia, Pseudoanodontia And Optic Atrophy",MONDO:0009263,GAPO syndrome,synonym,,1
+phenotype,Henoch-Schoenlein Purpura,DOID:11123,IgA vasculitis,synonym,,1
+phenotype,"Hepatitis C, Chronic",MONDO:0005354,chronic hepatitis C virus infection,synonym,,3
+phenotype,Hepatolenticular Degeneration,MONDO:0010200,Wilson disease,synonym,,18
+phenotype,Hereditary Breast And Ovarian Cancer Syndrome,MONDO:0003582,hereditary breast ovarian cancer syndrome,synonym,,31
+phenotype,Hereditary Nonpolyposis Colorectal Cancer,MONDO:0018630,hereditary nonpolyposis colon cancer,synonym,,1
+phenotype,Histiocytosis With Joint Contractures And Sensorineural Deafness,DOID:0111278,histiocytosis-lymphadenopathy plus syndrome,synonym,,1
+phenotype,Hydroxymethylbilane Synthase Deficiency,MONDO:0008294,acute intermittent porphyria (autosomal dominant),synonym,,2
+phenotype,"Hypercholesterolemia, Familial",MONDO:0007750,"hypercholesterolemia, familial, 1",synonym,,38
+phenotype,"Hyperphenylalaninemia, Non-Pku Mild",MONDO:0009861,phenylketonuria,synonym,,1
+phenotype,Hypertensive Disease,MONDO:0005044,hypertensive disorder,synonym,,3
+phenotype,"Hypothyroidism, Congenital, Nongoitrous, 4",MONDO:0010139,isolated thyroid-stimulating hormone deficiency,synonym,,1
+phenotype,"Hypotonia, Infantile, With Psychomotor Retardation",MONDO:0014784,severe hypotonia-psychomotor developmental delay-strabismus-cardiac septal defect syndrome,synonym,,1
+phenotype,"Ichthyosis, Congenital, Autosomal Recessive 6",MONDO:0012847,autosomal recessive congenital ichthyosis 6,synonym,,4
+phenotype,"Ichthyosis, Hystrix-Like, With Deafness",MONDO:0011245,"ichthyosis, hystrix-like, with hearing loss",synonym,,1
+phenotype,"Inclusion Body Myopathy, Autosomal Recessive",MONDO:0011603,GNE myopathy,synonym,,1
+phenotype,Isovaleryl-Coa Dehydrogenase Deficiency,MONDO:0009475,isovaleric acidemia,synonym,,1
+phenotype,Job Syndrome,MONDO:0007818,"hyper-IgE recurrent infection syndrome 1, autosomal dominant",synonym,,3
+phenotype,"Knuckle Pads, Leuconychia And Sensorineural Deafness",MONDO:0007866,Bart-Pumphrey syndrome,synonym,,1
+phenotype,"Lamellar Ichthyosis, Type 2",MONDO:0011026,autosomal recessive congenital ichthyosis 4A,synonym,,7
+phenotype,Limb-Girdle Muscular Dystrophy Type 2A,MONDO:0009675,autosomal recessive limb-girdle muscular dystrophy type 2A,synonym,,1
+phenotype,"Limb-Girdle Muscular Dystrophy, Type 2E",MONDO:0011423,autosomal recessive limb-girdle muscular dystrophy type 2E,synonym,,1
+phenotype,Liver And Intrahepatic Biliary Tract Carcinoma,MONDO:0018531,carcinoma of liver and intrahepatic biliary tract,synonym,,1
+phenotype,"Lupus Erythematosus, Systemic",MONDO:0007915,systemic lupus erythematosus,synonym,,2
+phenotype,"Lymphoma, Non-Hodgkin",MONDO:0011508,"lymphoma, non-Hodgkin, familial",synonym,,1
+phenotype,"Macular Degeneration, Age-Related, 1",MONDO:0011285,age related macular degeneration 1,synonym,,1
+phenotype,Malignant Neoplasm Of Breast,MONDO:0007254,breast cancer,synonym,,7
+phenotype,Malignant Neoplasm Of Liver,MONDO:0002691,liver cancer,synonym,,1
+phenotype,Malignant Neoplasm Of Urinary Bladder,MONDO:0001187,urinary bladder cancer,synonym,,3
+phenotype,Malignant Tumor Of Cervix,MONDO:0002974,cervical cancer,synonym,,2
+phenotype,Malignant Tumor Of Colon,MONDO:0021063,malignant colon neoplasm,synonym,,1
+phenotype,Mannose-Binding Protein Deficiency,MONDO:0013714,mannose-binding lectin deficiency,synonym,,1
+phenotype,Medullary Carcinoma Of Thyroid,MONDO:0015277,medullary thyroid gland carcinoma,synonym,,1
+phenotype,Meleda Disease,MONDO:0009552,mal de Meleda,synonym,,10
+phenotype,"Mental Retardation, Autosomal Recessive 13",MONDO:0013173,"intellectual developmental disorder, autosomal recessive 13",synonym,,1
+phenotype,"Mental Retardation, Autosomal Recessive 53",MONDO:0014832,"intellectual disability, autosomal recessive 53",synonym,,3
+phenotype,"Microphthalmia, Isolated 6",MONDO:0013293,isolated microphthalmia 6,synonym,,1
+phenotype,Microphthalmos,MONDO:0021129,microphthalmia,synonym,,1
+phenotype,"Mononeuropathy Of The Median Nerve, Mild",MONDO:0013237,"susceptibility to mononeuropathy of the median nerve, mild",synonym,,1
+phenotype,Mps Iii C,MONDO:0009657,mucopolysaccharidosis type 3C,synonym,,4
+phenotype,"Muscular Dystrophy, Limb-Girdle, Type 2I",DOID:0110299,autosomal recessive limb-girdle muscular dystrophy type 2I,synonym,,3
+phenotype,"Muscular Dystrophy-Dystroglycanopathy (Congenital With Brain And Eye Anomalies), Type A, 9",MONDO:0014683,"muscular dystrophy-dystroglycanopathy (congenital with brain and eye anomalies), type A9",synonym,,1
+phenotype,Mutilating Keratoderma,MONDO:0007422,keratoderma hereditarium mutilans,synonym,,2
+phenotype,"Myasthenic Syndrome, Congenital, Associated With Acetylcholine Receptor Deficiency",MONDO:0012157,congenital myasthenic syndrome 4C,synonym,,1
+phenotype,NAdh Cytochrome B5 Reductase Deficiency,MONDO:0009606,methemoglobinemia due to deficiency of methemoglobin reductase,synonym,,1
+phenotype,NAdh:Q(1) Oxidoreductase Deficiency,MONDO:0100224,"mitochondrial complex I deficiency, nuclear type 1",synonym,,1
+phenotype,Osteogenesis Imperfecta Type Vii,MONDO:0012536,osteogenesis imperfecta type 7,synonym,,1
+phenotype,"Osteogenesis Imperfecta, Type Viii",MONDO:0012581,osteogenesis imperfecta type 8,synonym,,5
+phenotype,"Osteogenesis Imperfecta, Type Xiii",MONDO:0013924,osteogenesis imperfecta type 13,synonym,,1
+phenotype,Palmoplantar Keratoderma With Deafness,DOID:0111505,palmoplantar keratoderma-deafness syndrome,synonym,,1
+phenotype,"Parkinson Disease 6, Autosomal Recessive Early-Onset",MONDO:0011613,autosomal recessive early-onset Parkinson disease 6,synonym,,3
+phenotype,"Parkinson Disease, Late-Onset",MONDO:0008199,late-onset Parkinson disease,synonym,,1
+phenotype,Poikiloderma Of Kindler,MONDO:0008260,Kindler syndrome,synonym,,1
+phenotype,"Primary Hyperoxaluria, Type I",MONDO:0009823,primary hyperoxaluria type 1,synonym,,8
+phenotype,Romano-Ward Syndrome,MONDO:1060291,isolated congenital long QT syndrome,synonym,,1
+phenotype,Saldino-Noonan Syndrome,MONDO:0013127,asphyxiating thoracic dystrophy 3,synonym,,1
+phenotype,"Spastic Ataxia, Charlevoix-Saguenay Type",MONDO:0010041,Charlevoix-Saguenay spastic ataxia,synonym,,5
+phenotype,"Spastic Paraplegia 11, Autosomal Recessive",MONDO:0011445,hereditary spastic paraplegia 11,synonym,,3
+phenotype,"Spastic Paraplegia 4, Autosomal Dominant",MONDO:0008438,hereditary spastic paraplegia 4,synonym,,1
+phenotype,"Spastic Paraplegia 43, Autosomal Recessive",MONDO:0014024,hereditary spastic paraplegia 43,synonym,,2
+phenotype,"Spastic Paraplegia 46, Autosomal Recessive",MONDO:0013737,hereditary spastic paraplegia 46,synonym,,3
+phenotype,"Spastic Paraplegia 7, Autosomal Recessive",MONDO:0011803,hereditary spastic paraplegia 7,synonym,,1
+phenotype,"Spherocytosis, Type 5",MONDO:0012985,hereditary spherocytosis type 5,synonym,,2
+phenotype,"Stickler Syndrome, Type Iv",MONDO:0013590,"Stickler syndrome, type 4",synonym,,1
+phenotype,"Surfactant Metabolism Dysfunction, Pulmonary, 3",MONDO:0012582,interstitial lung disease due to ABCA3 deficiency,synonym,,1
+phenotype,"Usher Syndrome, Type I",MONDO:0010168,Usher syndrome type 1,synonym,,2
+phenotype,"Usher Syndrome, Type Ic",MONDO:0010171,Usher syndrome type 1C,synonym,,1
+phenotype,"Usher Syndrome, Type If",MONDO:0011186,Usher syndrome type 1F,synonym,,1
+phenotype,"Usher Syndrome, Type Iia",MONDO:0010169,Usher syndrome type 2A,synonym,,1
+phenotype,Warburg Sjo Fledelius Syndrome,DOID:0060237,Warburg micro syndrome,synonym,,1
+phenotype,"Xeroderma Pigmentosum, Complementation Group C",MONDO:0010211,xeroderma pigmentosum group C,synonym,,3
+ethnicity,"Acholi, Alur, Baganda, Bagisu, Bakonjo, Banyankole, Banyoli, Banyorro, Basoga, Batorro, Iteso, Kumam, Langi, Luo, Ndebele, Shona",,,unmatched,,8
+ethnicity,"African American, Igbo",,,unmatched,,3
+ethnicity,"Afrikaner, Black, South African Coloured, Indian",,,unmatched,,3
+ethnicity,"Afrikaner, Indian",,,unmatched,,8
+ethnicity,"Afrikaner, South African Coloured",,,unmatched,,28
+ethnicity,"Afrikaner, South African Coloured, Xhosa",,,unmatched,,1
+ethnicity,"Amhara, Oromo",,,unmatched,,1
+ethnicity,"Arabic, Berber",,,unmatched,,5
+ethnicity,"Arabic, Berbers, Jewish",,,unmatched,,1
+ethnicity,"Arakeia, Danagla, Hawsa, Ja-alia, Kawahla",,,unmatched,,1
+ethnicity,"Bakola Pygmy, Beja, Boni, Borana, Bulala, Datog, Fulani, Iraqw, Hadza, Lemande, Luo, Mada, Sandawe, Sengwer, Yoruba",,,unmatched,,1
+ethnicity,"Bambara, Bozo, Dogon, Haoussa, Kasonkhe, Malinke, Minyaka, Mossi, Peuhl, Samogo, Senoufo, Soninke, Sonrhai, Toucouleur",,,unmatched,,2
+ethnicity,Bantu,,,unmatched,,14
+ethnicity,"Bantu, Nilo-Sahelian",,,unmatched,,1
+ethnicity,"Bantu, Semi-Bantu",,,unmatched,,10
+ethnicity,"Bariba, Berba",,,unmatched,,1
+ethnicity,"Beja, Hadza, Niger-Kordofanian, Sandawe",,,unmatched,,4
+ethnicity,"Berber, Arab",,,unmatched,,2
+ethnicity,Bini,,,unmatched,,2
+ethnicity,"Bini, Edo, Hausa, Ibo, Igbira, Yoruba",,,unmatched,,1
+ethnicity,"Chagga, Mgogo, Mmbena, Mmkonde, Mngoni, Mzigua, Pare, Wabondei, Wasambaa",,,unmatched,,9
+ethnicity,"Fula, Jola, Mandinka, Serehuli, Wolof",,,unmatched,,2
+ethnicity,"Fula, Jola, Mandinka, Wolof",,,unmatched,,9
+ethnicity,"Fulbe, Hausa",,,unmatched,,1
+ethnicity,"Guarani, Kaingang",,,unmatched,,2
+ethnicity,"Hausa, Igbo, Kikuyu, Luo, Maasai, Tanzanian Mixed Bantu, Shona, Yoruba, Zimbabwean San",,,unmatched,,18
+ethnicity,"Indo-Trinidadian, Afro-Trinidadian",,,unmatched,,4
+ethnicity,Jewish,,,unmatched,,26
+ethnicity,Kabyle,,,unmatched,,1
+ethnicity,"Lybian Jewish, Tunisian Jewish",,,unmatched,,1
+ethnicity,"Pulhars, Soninkes, Wolof",,,unmatched,,1
+ethnicity,Semi-Bantu,,,unmatched,,2
+ethnicity,South African Coloured,,,unmatched,,1
+ethnicity,"South African Coloured, Xhosa",,,unmatched,,8
+ethnicity,"Xhosa, Afrikaner",,,unmatched,,4
+phenotype,Acute Hiv Infection,,,unmatched,,1
+phenotype,"Ataxia, Spastic, 2, Autosomal Recessive (Disorder)",,,unmatched,,2
+phenotype,Beta^0^ Thalassemia,,,unmatched,,1
+phenotype,Blood Pressure Finding,,,unmatched,,1
+phenotype,Body Height,,,unmatched,,2
+phenotype,Brown Oculocutaneous Albinism,,,unmatched,,1
+phenotype,"Cataract, Congenital, Cerulean Type, 3",,,unmatched,,1
+phenotype,"Cataract, Punctate, Progressive Juvenile-Onset",,,unmatched,,1
+phenotype,"Central Core Disease, Autosomal Recessive",,,unmatched,,1
+phenotype,"Charcot-Marie-Tooth Neuropathy, Type 4B2, With Early-Onset Glaucoma",,,unmatched,,2
+phenotype,"Creutzfeldt-Jakob Disease, Familial",,,unmatched,,4
+phenotype,"Cystinosis, Benign, Nonnephropathic",,,unmatched,,1
+phenotype,"Deafness, Digenic, Gjb2,Gjb3 (Disorder)",,,unmatched,,5
+phenotype,"Deafness, Digenic, Gjb2,Gjb6 (Disorder)",,,unmatched,,7
+phenotype,Deficiency Of Glucose-6-Phosphate Dehydrogenase,,,unmatched,,1
+phenotype,Deficiency Of Monooxygenase,,,unmatched,,1
+phenotype,Deficiency Of Pyruvate Kinase,,,unmatched,,1
+phenotype,Disorder Of Achilles Tendon,,,unmatched,,7
+phenotype,Drug-Induced Liver Disease,,,unmatched,,1
+phenotype,Dwarfism,,,unmatched,,1
+phenotype,"Ectodermal Dysplasia 11A, Hypohidrotic,Hair,Tooth Type, Autosomal Dominant",,,unmatched,,1
+phenotype,"Ectodermal Dysplasia 11B, Hypohidrotic,Hair,Tooth Type, Autosomal Recessive",,,unmatched,,1
+phenotype,Encephalopathy Adverse Event,,,unmatched,,1
+phenotype,Estren-Dameshek Variant Of Fanconi Pancytopenia,,,unmatched,,1
+phenotype,Fucosidase Deficiency Disease,,,unmatched,,1
+phenotype,"Genetic Diseases, Inborn",,,unmatched,,18
+phenotype,"Glaucoma, Primary Open Angle, Adult-Onset (Disorder)",,,unmatched,,1
+phenotype,"Gm2-Gangliosidosis, Adult Chronic Type",,,unmatched,,2
+phenotype,"Hexosaminidase A Deficiency, Adult Type",,,unmatched,,2
+phenotype,Homocysteine Measurement,,,unmatched,,1
+phenotype,Hsan Type Iv,,,unmatched,,1
+phenotype,"Hyperandrogenism, Nonclassic Type, Due To 21-Hydroxylase Deficiency",,,unmatched,,3
+phenotype,"Hyperhomocysteinemia, Thrombotic, Cbs-Related",,,unmatched,,2
+phenotype,"Ichthyosis, Leukocyte Vacuoles, Alopecia, And Sclerosing Cholangitis",,,unmatched,,2
+phenotype,Infection Caused By Helicobacter Pylori,,,unmatched,,1
+phenotype,Lactase Persistence,,,unmatched,,5
+phenotype,"Lactic Acidosis, Congenital Infantile, Due To Lad Deficiency",,,unmatched,,1
+phenotype,Lipoid Proteinosis Of Urbach And Wiethe,,,unmatched,,1
+phenotype,Low Density Lipoprotein Cholesterol Level Quantitative Trait Locus 2,,,unmatched,,6
+phenotype,Masp2 Deficiency,,,unmatched,,2
+phenotype,Megaloblastic Anemia Due To Inborn Errors Of Metabolism,,,unmatched,,1
+phenotype,"Minicore Myopathy, Moderate, With Hand Involvement",,,unmatched,,1
+phenotype,"Multicore Myopathy, Moderate, With Hand Involvement",,,unmatched,,1
+phenotype,"Muscular Dystrophy, Congenital, 1C",,,unmatched,,3
+phenotype,Neoplasm Metastasis,,,unmatched,,3
+phenotype,"Neoplastic Syndromes, Hereditary  Breast-Ovarian Cancer",,,unmatched,,1
+phenotype,"Neuromuscular Disease, Congenital, With Uniform Type 1 Fiber (Disorder)",,,unmatched,,1
+phenotype,"Neuropathy, Hereditary Sensory, With Spastic Paraplegia, Autosomal Recessive",,,unmatched,,1
+phenotype,"Osteogenesis Imperfecta, Recessive Perinatal Lethal",,,unmatched,,1
+phenotype,"Parkinson Disease 6, Late-Onset, Susceptibility To",,,unmatched,,2
+phenotype,"Parkinson Disease, Familial, Type 1",,,unmatched,,1
+phenotype,Pfaundler-Hurler Syndrome,,,unmatched,,4
+phenotype,Piebaldism With Sensorineural Deafness,,,unmatched,,1
+phenotype,Pituitary Dwarfism Type 3,,,unmatched,,2
+phenotype,Pneumococcal Bacteraemia,,,unmatched,,2
+phenotype,Polycystic Ovarian Disease Due To 17-Ketosteroid Reductase Deficiency,,,unmatched,,1
+phenotype,"Polyendocrinopathies, Autoimmune",,,unmatched,,2
+phenotype,"Porphyria, South African Type",,,unmatched,,8
+phenotype,"Pseudoxanthoma Elasticum, Modifier Of Severity Of",,,unmatched,,8
+phenotype,"Pxe, Modifier Of Severity Of",,,unmatched,,7
+phenotype,Secondary Malignant Neoplasm Of Lymph Node,,,unmatched,,2
+phenotype,Severe Autosomal Recessive Muscular Dystrophy Of Childhood - North African Type (Disorder),,,unmatched,,1
+phenotype,Sickle Cell Trait,,,unmatched,,3
+phenotype,"Sickle Cell Trait, Trachoma",,,unmatched,,3
+phenotype,"Skin-Hair-Eye Pigmentation, Variation In, 4",,,unmatched,,1
+phenotype,"Spinal Muscular Atrophy, Distal, Autosomal Recessive, 5",,,unmatched,,1
+phenotype,"Tay-Sachs Disease, Pseudo-Ab Variant",,,unmatched,,2
+phenotype,Uric Acid Measurement (Procedure),,,unmatched,,5
+phenotype,"Usher Syndrome, Type I, French Variety, Formerly",,,unmatched,,1
+phenotype,"Usher Syndrome, Type Ia, Formerly",,,unmatched,,1
+phenotype,"Variegate Porphyria, Homozygous Variant",,,unmatched,,8
+phenotype,severe malarial anaemia (SMA),,,unmatched,,1
