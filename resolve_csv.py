@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-resolve_csv.py - resolve phenotype/trait and ethnicity terms to ontology IDs.
+resolve_csv.py - resolve phenotype/trait, ethnicity and drug terms to ontology IDs.
 
 Resolution order per term:
   1. --mappings file (your manual fixes)      status: mapped
@@ -12,6 +12,17 @@ Resolution order per term:
   6. MeSH-style rewrites (GWAS/OLS, strict)   status: rescued <- quick check
   7. OLS4 fuzzy match (if enabled)            status: fuzzy   <- review these
   otherwise                                   status: unmatched / error
+
+Output columns (Gen2Phen convention):
+  <column>_onto_code, <column>_onto_term
+  e.g. Phenotype_onto_code, Phenotype_onto_term, Ethnicity_onto_code, Ethnicity_onto_term
+  Filled in place if they already exist, created if not.
+  Add --status-cols to also write <column>_match_status (status is always in _terms.csv).
+
+The source columns (Phenotype, Ethnicity, Drug ...) are NEVER changed.
+For Excel files only the output columns are written; every other cell,
+formula, format and sheet is left exactly as it was.
+Rows whose output cells are already filled are kept unless --overwrite.
 
 Examples:
   python3 resolve_csv.py file.xlsx --gwas auto
@@ -52,22 +63,27 @@ CACHE_FILE = os.path.join(SCRIPT_DIR, ".ols_cache_v3.json")
 DEFAULT_ONTS = {
     "phenotype": ["efo", "mondo", "hp", "doid"],
     "ethnicity": ["hancestro", "afpo"],
+    "drug": ["chebi"],
 }
 PHENO_RE = re.compile(r"\b(phenotype|trait|disease|condition|outcome|diagnos)\w*")
 ETH_RE = re.compile(r"\b(ethnic|ancestr|race)\w*")
-# NEW: pharmacogenomic sentences ("... is associated with decreased dose of warfarin ...")
+# Drug column detection: matches drug, drug_name, medication etc.
+# but NOT drug_dose, drug_start_date etc. (filtered by SKIP_RE below)
+DRUG_COL_RE = re.compile(r"\b(drug|medication|medicine)\w*")
+DRUG_COL_SKIP_RE = re.compile(r"\b(dose|dosage|date|start|onset|route|frequency|unit|status)\b")
+# pharmacogenomic sentences ("... is associated with decreased dose of warfarin ...")
 PGX_RE = re.compile(r"\b(?:is|are)(?: not)? associated with\b", re.I)
 DRUG_RE = re.compile(r"\b(?:dose|metabolism|concentrations?|clearance|response|exposure|"
                      r"toxicity|efficacy|levels?) (?:of|to) ([A-Za-z][\w-]+)", re.I)
-# Output column suffixes — always Gen2Phen convention.
-# If the file already has _onto_code / _onto_term, they are filled in place.
-# If not, they are created.
+# All Gen2Phen output suffixes (used to stop output columns being detected as inputs)
 SUFFIXES = ("_onto_code", "_onto_term", "_match_status")
-# NEW: NR / not reported etc. are treated as empty
-EMPTY_VALUES = {"", "na", "n/a", "nan", "none", "null", "-",
-                "nr", "not reported", "unknown", "not available"}
+CODE_SUFFIX, TERM_SUFFIX, STATUS_SUFFIX = SUFFIXES
+# NR / not reported etc. are treated as empty (only for lookup - the cell itself is kept)
+EMPTY_VALUES = {"", "na", "n/a", "n.a.", "nan", "none", "null", "nil", "-", "--", "#n/a",
+                "nr", "not reported", "unknown", "not available", "not applicable"}
 HEADERS = {"Accept": "application/json", "User-Agent": "resolve_csv.py"}
 REVIEW_STATUSES = {"fuzzy", "gwas_multi", "rescued", "unmatched", "error"}
+EXCEL_EXT = (".xlsx", ".xlsm")
 
 # ---------------------------------------------------------------- text helpers
 def norm_basic(s):
@@ -255,7 +271,7 @@ def load_mappings(path):
         if not term:
             continue
         kind = row[lc["type"]].strip().lower() if "type" in lc else ""
-        kind = kind if kind in ("phenotype", "ethnicity") else "any"
+        kind = kind if kind in ("phenotype", "ethnicity", "drug") else "any"
         label = row[lc["label"]].strip() if "label" in lc else ""
         out[(kind, norm_basic(term))] = (row[lc["id"]].strip(), label)
     print("  Loaded %d manual mappings" % len(out))
@@ -321,25 +337,82 @@ def load_gwas(arg):
     print("  Loaded GWAS mappings: %d traits" % len(gw))
     return dict(gw)
 
-# ---------------------------------------------------------------- input helpers
+# ---------------------------------------------------------------- input / output
 def find_input(name):
     for p in (name, os.path.join(SCRIPT_DIR, name)):
         if os.path.exists(p):
             return p
     sys.exit("ERROR: input file not found: %s" % name)
 
+def _unique_headers(names):
+    """Blank headers -> 'Unnamed: N'; duplicates -> 'Name.1', 'Name.2' (like pandas)."""
+    seen, out = Counter(), []
+    for i, n in enumerate(names):
+        n = n or "Unnamed: %d" % i
+        if seen[n]:
+            out.append("%s.%d" % (n, seen[n]))
+        else:
+            out.append(n)
+        seen[n] += 1
+    return out
+
+def _excel_sheet(wb, sheet):
+    if sheet:
+        if sheet not in wb.sheetnames:
+            sys.exit("ERROR: sheet '%s' not found. Sheets: %s" % (sheet, wb.sheetnames))
+        return wb[sheet]
+    return wb.worksheets[0]
+
 def read_table(path, sheet=None):
+    """Read every cell as text, exactly as stored. Nothing is converted to
+    NaN ('NA', 'None', 'null' stay as written). For .xlsx/.xlsm the column
+    order matches the sheet, so results can be written back by position."""
     ext = os.path.splitext(path)[1].lower()
-    if ext in (".xlsx", ".xlsm", ".xls"):
-        df = pd.read_excel(path, sheet_name=sheet if sheet else 0, dtype=str)
-        return df.fillna("")
+    if ext in EXCEL_EXT:
+        try:
+            import openpyxl
+        except ImportError:
+            sys.exit("Excel files need openpyxl: pip install openpyxl")
+        wb = openpyxl.load_workbook(path, read_only=True, data_only=True)
+        ws = _excel_sheet(wb, sheet)
+        rows = [list(r) for r in ws.iter_rows(values_only=True)]
+        wb.close()
+        while rows and all(v is None or str(v).strip() == "" for v in rows[-1]):
+            rows.pop()
+        if not rows:
+            sys.exit("ERROR: sheet is empty.")
+        width = max(len(r) for r in rows)
+        header = [("" if v is None else str(v).strip()) for v in rows[0]]
+        header += [""] * (width - len(header))
+        data = [[("" if v is None else str(v)) for v in r] + [""] * (width - len(r))
+                for r in rows[1:]]
+        return pd.DataFrame(data, columns=_unique_headers(header), dtype=str)
+    if ext == ".xls":
+        return pd.read_excel(path, sheet_name=sheet if sheet else 0, dtype=str,
+                             keep_default_na=False, na_filter=False)
     sep = "\t" if ext in (".tsv", ".txt") else ","
     for enc in ("utf-8-sig", "latin-1"):
         try:
-            return pd.read_csv(path, sep=sep, dtype=str, keep_default_na=False, encoding=enc)
+            return pd.read_csv(path, sep=sep, dtype=str, keep_default_na=False,
+                               na_filter=False, encoding=enc)
         except UnicodeDecodeError:
             continue
     sys.exit("ERROR: could not decode %s" % path)
+
+def write_excel(src, dst, df, write_cols, new_cols, sheet=None):
+    """Edit a copy of the original workbook, touching only write_cols.
+    Header cells are written only for newly created columns."""
+    import openpyxl
+    wb = openpyxl.load_workbook(src, keep_vba=src.lower().endswith(".xlsm"))
+    ws = _excel_sheet(wb, sheet)
+    names = list(df.columns)
+    for name in write_cols:
+        col = names.index(name) + 1
+        if name in new_cols:
+            ws.cell(row=1, column=col, value=name)
+        for r, v in enumerate(df[name].tolist(), start=2):
+            ws.cell(row=r, column=col, value=v if v != "" else None)
+    wb.save(dst)
 
 def parse_ontology_args(items):
     onts = {k: list(v) for k, v in DEFAULT_ONTS.items()}
@@ -349,19 +422,32 @@ def parse_ontology_args(items):
         kind, vals = item.split("=", 1)
         kind = kind.strip().lower()
         if kind not in onts:
-            sys.exit("ERROR: --ontology type must be 'phenotype' or 'ethnicity'")
+            sys.exit("ERROR: --ontology type must be 'phenotype', 'ethnicity' or 'drug'")
         onts[kind] = [v.strip().lower() for v in vals.split(",") if v.strip()]
     return onts
 
+def find_col(df, name):
+    """Actual column name matching `name` case-insensitively, or None."""
+    target = name.strip().lower()
+    for c in df.columns:
+        if str(c).strip().lower() == target:
+            return c
+    return None
+
 def pick_cols(df, explicit, regex):
     if explicit:
-        cols = [c.strip() for c in explicit.split(",") if c.strip()]
-        missing = [c for c in cols if c not in df.columns]
+        resolved, missing = [], []
+        for name in (c.strip() for c in explicit.split(",") if c.strip()):
+            c = find_col(df, name)
+            if c is None:
+                missing.append(name)
+            else:
+                resolved.append(c)
         if missing:
             sys.exit("ERROR: column(s) not found: %s\nAvailable: %s" % (missing, list(df.columns)))
-        return cols
+        return resolved
     return [c for c in df.columns
-            if not str(c).endswith(SUFFIXES)
+            if not str(c).lower().endswith(SUFFIXES)
             and regex.search(str(c).lower().replace("_", " "))]
 
 # ---------------------------------------------------------------- resolver
@@ -394,11 +480,12 @@ def resolve_term(kind, term, onts, manual, gwas, fuzzy, cutoff, rescue=True):
             mid, mlabel = manual[key]
             return mid, mlabel, "mapped", "manual"
 
-    # NEW: pharmacogenomic sentences are not ontology terms; tag them, keep the drug
+    # Pharmacogenomic sentences are not ontology terms; tag them, keep the drug
     if kind == "phenotype" and PGX_RE.search(term):
         m = DRUG_RE.search(term)
         return "", "", "pgx_statement", ("drug=" + m.group(1).lower()) if m else ""
 
+    # GWAS Catalog lookup (phenotype only - not useful for drugs or ethnicity)
     if kind == "phenotype" and gwas:
         g = gwas_lookup(term, gwas)
         if g:
@@ -414,7 +501,7 @@ def resolve_term(kind, term, onts, manual, gwas, fuzzy, cutoff, rescue=True):
     if d:
         return d["id"], d["label"], status, ""
 
-    # MeSH-style rewrites, strict matching only (never fuzzy)
+    # MeSH-style rewrites (phenotype only - not for drugs or ethnicity)
     if rescue and kind == "phenotype":
         for alt in mesh_candidates(term):
             if gwas:
@@ -447,7 +534,7 @@ def split_cell(value, sep):
 
 # ---------------------------------------------------------------- main
 def main():
-    ap = argparse.ArgumentParser(description="Resolve phenotype/ethnicity terms via OLS4.")
+    ap = argparse.ArgumentParser(description="Resolve phenotype/ethnicity/drug terms via OLS4.")
     ap.add_argument("file")
     ap.add_argument("--ontology", action="append",
                     help="e.g. phenotype=efo,hp,mondo  (repeatable)")
@@ -461,17 +548,25 @@ def main():
                     help="0-1, higher = stricter (default 0.88)")
     ap.add_argument("--pheno-cols", help="comma-separated phenotype column names")
     ap.add_argument("--eth-cols", help="comma-separated ethnicity column names")
+    ap.add_argument("--drug-cols", help="comma-separated drug column names")
     ap.add_argument("--split", default=None,
                     help="split cells with several terms, e.g. --split ';'")
-    # NEW
     ap.add_argument("--eth-split", default=None,
                     help="separator for ethnicity cells only, e.g. --eth-split ','")
+    ap.add_argument("--drug-split", default=None,
+                    help="separator for drug cells only, e.g. --drug-split ','")
     ap.add_argument("--sheet", default=None, help="Excel sheet name (default: first)")
     ap.add_argument("--workers", type=int, default=4, help="parallel OLS requests (default 4)")
+    ap.add_argument("--overwrite", action="store_true",
+                    help="replace values already in the _onto_code/_onto_term columns")
+    ap.add_argument("--status-cols", action="store_true",
+                    help="also write <column>_match_status columns")
     ap.add_argument("--outdir", default="output")
     args = ap.parse_args()
 
     path = find_input(args.file)
+    ext = os.path.splitext(path)[1].lower()
+    is_excel = ext in EXCEL_EXT
     print("Reading %s" % path)
     df = read_table(path, args.sheet)
     print("  %d rows, %d columns" % (len(df), len(df.columns)))
@@ -482,39 +577,83 @@ def main():
 
     pcols = pick_cols(df, args.pheno_cols, PHENO_RE)
     ecols = [c for c in pick_cols(df, args.eth_cols, ETH_RE) if c not in pcols]
-    if not pcols and not ecols:
-        sys.exit("ERROR: no phenotype/ethnicity columns detected.\n"
-                 "Use --pheno-cols / --eth-cols. Available: %s" % list(df.columns))
-    print("  Phenotype columns: %s" % (pcols or "none"))
-    print("  Ethnicity columns: %s" % (ecols or "none"))
-    print("  Ontologies: phenotype=%s ethnicity=%s" %
-          (",".join(onts["phenotype"]), ",".join(onts["ethnicity"])))
-    print("  MeSH rescue: %s   Fuzzy: %s" % ("on" if rescue else "off", "on" if fuzzy else "off"))
-    print("  Split: phenotype=%r ethnicity=%r" % (args.split, args.eth_split))
-    cols = [(c, "phenotype") for c in pcols] + [(c, "ethnicity") for c in ecols]
+    # Drug columns: auto-detect skips columns with dose/date/route etc.
+    if args.drug_cols:
+        dcols = [c for c in pick_cols(df, args.drug_cols, DRUG_COL_RE) if c not in pcols and c not in ecols]
+    else:
+        dcols = [c for c in df.columns
+                 if not str(c).lower().endswith(SUFFIXES)
+                 and DRUG_COL_RE.search(str(c).lower().replace("_", " "))
+                 and not DRUG_COL_SKIP_RE.search(str(c).lower().replace("_", " "))
+                 and c not in pcols and c not in ecols]
+    if not pcols and not ecols and not dcols:
+        sys.exit("ERROR: no phenotype/ethnicity/drug columns detected.\n"
+                 "Use --pheno-cols / --eth-cols / --drug-cols. Available: %s" % list(df.columns))
+    cols = ([(c, "phenotype") for c in pcols]
+            + [(c, "ethnicity") for c in ecols]
+            + [(c, "drug") for c in dcols])
+    source_cols = {c for c, _ in cols}
 
-    def sep_for(kind):  # NEW
-        return args.eth_split if kind == "ethnicity" else args.split
+    # ---- output columns: reuse existing <col>_onto_code / _onto_term, else create
+    out_suffixes = (CODE_SUFFIX, TERM_SUFFIX) + ((STATUS_SUFFIX,) if args.status_cols else ())
+    out_names, new_cols = {}, set()
+    for c, _ in cols:
+        after = list(df.columns).index(c)
+        for suffix in out_suffixes:
+            existing = find_col(df, c + suffix)
+            if existing is not None:
+                out_names[(c, suffix)] = existing
+                after = list(df.columns).index(existing)
+            else:
+                name = c + suffix
+                if is_excel:
+                    df[name] = ""                 # append: never shifts existing cells
+                else:
+                    df.insert(after + 1, name, "")
+                    after += 1
+                out_names[(c, suffix)] = name
+                new_cols.add(name)
+
+    # hard guard: never write into a source column
+    clash = [n for n in out_names.values() if n in source_cols]
+    if clash:
+        sys.exit("ERROR: output column(s) %s are also input columns. "
+                 "Check --pheno-cols / --eth-cols / --drug-cols." % clash)
+
+    print("  Columns (source -> results):")
+    for c, kind in cols:
+        print("    [%s] %s -> %s / %s" % (kind, c, out_names[(c, CODE_SUFFIX)],
+                                         out_names[(c, TERM_SUFFIX)]))
+    print("  Ontologies: phenotype=%s ethnicity=%s drug=%s" %
+          (",".join(onts["phenotype"]), ",".join(onts["ethnicity"]), ",".join(onts["drug"])))
+    print("  MeSH rescue: %s   Fuzzy: %s   Overwrite: %s" %
+          ("on" if rescue else "off", "on" if fuzzy else "off", "on" if args.overwrite else "off"))
+    print("  Split: phenotype=%r ethnicity=%r drug=%r" % (args.split, args.eth_split, args.drug_split))
+
+    def sep_for(kind):
+        if kind == "ethnicity":
+            return args.eth_split
+        if kind == "drug":
+            return args.drug_split
+        return args.split
+
+    def already_filled(idx, c):
+        return (str(df.at[idx, out_names[(c, CODE_SUFFIX)]]).strip() != ""
+                and str(df.at[idx, out_names[(c, TERM_SUFFIX)]]).strip() != "")
+
+    originals = {c: df[c].tolist() for c in source_cols}
 
     manual = load_mappings(args.mappings)
     gwas = load_gwas(args.gwas)
     load_cache()
 
-    # Make sure output columns exist right after each source column.
-    # Uses _onto_code / _onto_term (Gen2Phen convention) — if they already
-    # exist in the file they are filled in place; if not they are created.
-    for c, _ in cols:
-        pos = list(df.columns).index(c)
-        for j, suffix in enumerate(SUFFIXES):
-            name = c + suffix
-            if name not in df.columns:
-                df.insert(pos + 1 + j, name, "")
-
-    # collect unique terms
+    # collect unique terms (skipping rows whose results are kept)
     counts = Counter()
     for c, kind in cols:
-        for v in df[c]:
-            for t in split_cell(v, sep_for(kind)):
+        for idx in df.index:
+            if not args.overwrite and already_filled(idx, c):
+                continue
+            for t in split_cell(df.at[idx, c], sep_for(kind)):
                 counts[(kind, t)] += 1
     print("Resolving %d unique terms ..." % len(counts))
 
@@ -534,28 +673,44 @@ def main():
         sys.exit("\nInterrupted. Cache saved; re-run to continue where you left off.")
     save_cache()
 
-    # fill output columns
+    # fill output columns only
+    kept = Counter()
     for c, kind in cols:
-        ids, labels, stats = [], [], []
-        for v in df[c]:
-            terms = split_cell(v, sep_for(kind))
+        code_col = out_names[(c, CODE_SUFFIX)]
+        term_col = out_names[(c, TERM_SUFFIX)]
+        stat_col = out_names.get((c, STATUS_SUFFIX))
+        for idx in df.index:
+            if not args.overwrite and already_filled(idx, c):
+                kept[c] += 1
+                continue
+            terms = split_cell(df.at[idx, c], sep_for(kind))
+            if not terms and not args.overwrite:
+                continue  # empty / NA source: leave whatever is in the output cells
             res = [results[(kind, t)] for t in terms]
-            ids.append(" | ".join(r[0] for r in res))
-            labels.append(" | ".join(r[1] for r in res))
-            stats.append(" | ".join(r[2] for r in res))
-        df[c + SUFFIXES[0]] = ids
-        df[c + SUFFIXES[1]] = labels
-        df[c + SUFFIXES[2]] = stats
+            df.at[idx, code_col] = " | ".join(r[0] for r in res)
+            df.at[idx, term_col] = " | ".join(r[1] for r in res)
+            if stat_col:
+                df.at[idx, stat_col] = " | ".join(r[2] for r in res)
+
+    # verify the source columns are untouched before writing anything
+    for c in source_cols:
+        if df[c].tolist() != originals[c]:
+            sys.exit("ERROR: source column '%s' changed - nothing written." % c)
 
     # write outputs
     os.makedirs(args.outdir, exist_ok=True)
-    stem, ext = os.path.splitext(os.path.basename(path))
-    if ext.lower() in (".xlsx", ".xlsm", ".xls"):
+    stem = os.path.splitext(os.path.basename(path))[0]
+    write_cols = [n for n in df.columns if n in set(out_names.values())]
+    if is_excel:
+        out = os.path.join(args.outdir, stem + "_resolved" + ext)
+        write_excel(path, out, df, write_cols, new_cols, args.sheet)
+    elif ext == ".xls":
         out = os.path.join(args.outdir, stem + "_resolved.xlsx")
+        print("  NOTE: .xls is written as a new .xlsx (formatting not kept).")
         df.to_excel(out, index=False)
     else:
-        out = os.path.join(args.outdir, stem + "_resolved.csv")
-        df.to_csv(out, index=False)
+        out = os.path.join(args.outdir, stem + "_resolved" + ext)
+        df.to_csv(out, index=False, sep="\t" if ext in (".tsv", ".txt") else ",")
 
     rows = [{"type": k, "input_term": t, "id": r[0], "label": r[1],
              "status": r[2], "note": r[3], "occurrences": counts[(k, t)]}
@@ -573,6 +728,9 @@ def main():
     print("\nSummary (unique terms):")
     for s, n in Counter(r[2] for r in results.values()).most_common():
         print("  %-13s %d" % (s, n))
+    for c, n in kept.items():
+        print("  Kept %d existing result(s) for %s (use --overwrite to redo)" % (n, c))
+    print("  Source columns unchanged: %s" % ", ".join(c for c, _ in cols))
     print("\nWrote:")
     print("  %s   (your file + ontology columns)" % out)
     print("  %s   (every unique term)" % terms_out)

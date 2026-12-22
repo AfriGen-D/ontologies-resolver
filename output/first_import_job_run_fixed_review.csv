@@ -1,0 +1,200 @@
+type,input_term,id,label,status,note,occurrences
+ethnicity,Arabic,HANCESTRO:0596,Arab,fuzzy,score=0.80,1
+phenotype,11-Beta-Hydroxylase Deficiency,MONDO:0008729,congenital adrenal hyperplasia due to 11-beta-hydroxylase deficiency,fuzzy,score=0.85,2
+phenotype,17-Hydroxysteroid Dehydrogenase Deficiency,MONDO:0009916,"46,XY disorder of sex development due to 17-beta-hydroxysteroid dehydrogenase 3 deficiency",fuzzy,score=0.92,1
+phenotype,Alpha-Sarcoglycanopathies,MONDO:0011968,autosomal recessive limb-girdle muscular dystrophy type 2D,fuzzy,score=0.92,8
+phenotype,Cardiomyopathies,MONDO:0013262,dilated cardiomyopathy 1S,fuzzy,score=0.78,1
+phenotype,"Cardiomyopathy, Familial Idiopathic",MONDO:0024573,familial hypertrophic cardiomyopathy,fuzzy,score=0.83,1
+phenotype,Chester-Type Porphyria,MONDO:0022714,chester porphyria,fuzzy,score=0.87,1
+phenotype,Chronic Active Hepatitis,MONDO:1012290,"chronic active hepatitis, dog",fuzzy,score=0.92,3
+phenotype,Classical Galactosemia,MONDO:0009258,classic galactosemia,fuzzy,score=0.95,3
+phenotype,Classical Phenylketonuria,MONDO:0019259,classic phenylketonuria,fuzzy,score=0.96,2
+phenotype,"Cystinuria, Type A-B",MONDO:0019746,cystinuria type B,fuzzy,score=0.94,5
+phenotype,"Epilepsy, Progressive Myoclonic 3",MONDO:0012721,progressive myoclonic epilepsy type 3,fuzzy,score=0.93,1
+phenotype,Estren-Dameshek Variant Of Fanconi Anemia,MONDO:0009215,Fanconi anemia complementation group A,fuzzy,score=0.99,1
+phenotype,Familial Cold Urticaria,MONDO:0013766,familial cold autoinflammatory syndrome 3,fuzzy,score=0.84,2
+phenotype,"Gaucher Disease, Type 1",MONDO:0018150,Gaucher disease,fuzzy,score=0.81,2
+phenotype,"Glaucoma, Primary Open Angle, Juvenile-Onset",MONDO:0012102,"glaucoma 1, open angle, K",fuzzy,score=0.97,1
+phenotype,"Gm2-Gangliosidosis, Variant B1",MONDO:0017728,"Tay-Sachs disease, B1 variant",fuzzy,score=0.90,2
+phenotype,Hereditary Motor And Sensory-Neuropathy Type Ii,MONDO:0007790,Charcot-Marie-Tooth disease type 3,fuzzy,score=0.99,2
+phenotype,Hyperlipoproteinemia Type Iia,DOID:13810,familial hypercholesterolemia,fuzzy,score=0.75,10
+phenotype,Malignant Neoplasms,MONDO:0006517,childhood malignant neoplasm,fuzzy,score=0.97,1
+phenotype,"Microcephaly, Primary Autosomal Recessive, 3",MONDO:0011488,"microcephaly 3, primary, autosomal recessive",fuzzy,score=0.95,1
+phenotype,"Microcephaly, Primary Autosomal Recessive, 5",MONDO:0012106,"microcephaly 5, primary, autosomal recessive",fuzzy,score=0.95,1
+phenotype,"Multiminicore Disease, Moderate, With Hand Involvement",MONDO:0015793,moderate multiminicore disease with hand involvement,fuzzy,score=0.83,1
+phenotype,Nonnuclear Polymorphic Congenital Cataract,MONDO:0022673,autosomal dominant non-nuclear cataract,fuzzy,score=0.82,1
+phenotype,Other Creutzfeldt-Jakob Disease,MONDO:0005357,Creutzfeldt Jacob disease,fuzzy,score=0.89,1
+phenotype,"Peeling Skin Syndrome, Acral Type",MONDO:0012345,acral peeling skin syndrome,fuzzy,score=0.87,1
+phenotype,Pendred's Syndrome,MONDO:0010134,Pendred syndrome,fuzzy,score=0.94,3
+phenotype,Phenylketonurias,MONDO:0009861,phenylketonuria,fuzzy,score=0.97,7
+phenotype,Polyglandular Type I Autoimmune Syndrome,MONDO:0016422,autoimmune polyendocrinopathy type 3,fuzzy,score=0.82,1
+phenotype,"Polymicrogyria, Bilateral Occipital",MONDO:0012986,bilateral parasagittal parieto-occipital polymicrogyria,fuzzy,score=0.91,1
+phenotype,Senile Cardiac Amyloidosis,DOID:0080937,wild-type amyloidosis,fuzzy,score=0.79,1
+phenotype,Systemic Onset Juvenile Chronic Arthritis,MONDO:0011429,juvenile idiopathic arthritis,fuzzy,score=0.82,1
+phenotype,"Tay-Sachs Disease, Juvenile",MONDO:0017725,"Tay-Sachs disease, b variant, juvenile form",fuzzy,score=0.78,2
+phenotype,"Tay-Sachs Disease, Variant B1",MONDO:0017728,"Tay-Sachs disease, B1 variant",fuzzy,score=0.89,2
+phenotype,Walker-Warburg Congenital Muscular Dystrophy,MONDO:0009678,"muscular dystrophy-dystroglycanopathy (congenital with brain and eye anomalies), type A, 4",fuzzy,score=0.78,3
+phenotype,X-Linked Adrenal Hypoplasia,MONDO:0010264,X-linked adrenal hypoplasia congenita,fuzzy,score=0.84,1
+phenotype,Age Related Macular Degeneration,EFO:0001365; MONDO:0005041,age-related macular degeneration; glaucoma,gwas_multi,,7
+phenotype,Bipolar I Disorder,MONDO:0004985; EFO:0009963,bipolar disorder; bipolar I disorder,gwas_multi,,2
+phenotype,Blood Pressure,EFO:0006335; EFO:0006336; EFO:0006340; EFO:0005763; OBA:VT0000183,systolic blood pressure; diastolic blood pressure; mean arterial pressure; pulse pressure measurement; blood pressure trait,gwas_multi,,1
+phenotype,Body Mass Index,EFO:0004340; EFO:0005937; EFO:0004995; EFO:0008002,body mass index; longitudinal BMI measurement; lean body mass; physical activity measurement,gwas_multi,,4
+phenotype,Cervical Cancer,MONDO:0002974; EFO:0001061,cervical cancer; cervical carcinoma,gwas_multi,,2
+phenotype,Obesity,EFO:0004302; EFO:0001073,anthropometric measurement; obesity,gwas_multi,,7
+phenotype,Pancreatic Ductal Adenocarcinoma,EFO:0002618; MONDO:0005184,pancreatic carcinoma; pancreatic ductal adenocarcinoma,gwas_multi,,1
+phenotype,Tuberculosis,EFO:0004847; MONDO:0018076; EFO:0008407,age at onset; tuberculosis; susceptibility to Mycobacterium tuberculosis infection measurement,gwas_multi,,6
+phenotype,"Amyotrophic Lateral Sclerosis 2, Juvenile (Disorder)",MONDO:0008780,"amyotrophic lateral sclerosis type 2, juvenile",rescued,"via 'Amyotrophic Lateral Sclerosis 2, Juvenile' (synonym)",1
+phenotype,"Anemia, Sickle Cell",DOID:10923,sickle cell anemia,rescued,via 'Sickle Cell Anemia' (exact),3
+phenotype,"Breast Cancer, Familial",MONDO:0016419,hereditary breast carcinoma,rescued,via 'Familial Breast Cancer' (synonym),1
+phenotype,"Cardiomyopathy, Familial Hypertrophic, 1 (Disorder)",MONDO:0008647,hypertrophic cardiomyopathy 1,rescued,"via 'Cardiomyopathy, Familial Hypertrophic, 1' (synonym)",2
+phenotype,"Cardiomyopathy, Hypertrophic, Familial",MONDO:0024573,familial hypertrophic cardiomyopathy,rescued,via 'Familial Hypertrophic Cardiomyopathy' (exact),6
+phenotype,Central Core Myopathy (Disorder),MONDO:0007294,central core myopathy,rescued,via 'Central Core Myopathy' (exact),1
+phenotype,"Charcot-Marie-Tooth Disease, Type 4A (Disorder)",MONDO:0008961,Charcot-Marie-Tooth disease type 4A,rescued,"via 'Charcot-Marie-Tooth Disease, Type 4A' (normalized)",4
+phenotype,Colorectal Neoplasms,MONDO:0005575,colorectal cancer,rescued,via 'Colorectal cancer' (gwas),2
+phenotype,Cone-Rod Dystrophy 3 (Disorder),MONDO:0011395,cone-rod dystrophy 3,rescued,via 'Cone-Rod Dystrophy 3' (exact),2
+phenotype,"Deafness, Autosomal Dominant 3A (Disorder)",MONDO:0011103,autosomal dominant nonsyndromic hearing loss 3A,rescued,"via 'Deafness, Autosomal Dominant 3A' (synonym)",5
+phenotype,"Deafness, Autosomal Recessive 1A (Disorder)",MONDO:0009076,autosomal recessive nonsyndromic hearing loss 1A,rescued,"via 'Deafness, Autosomal Recessive 1A' (synonym)",13
+phenotype,"Diabetes Mellitus, Non-Insulin-Dependent",MONDO:0005148,type 2 diabetes mellitus,rescued,via 'Non-Insulin-Dependent Diabetes Mellitus' (synonym),43
+phenotype,"Ectodermal Dysplasia 3, Anhidrotic",MONDO:0016535,hypohidrotic ectodermal dysplasia,rescued,via 'Anhidrotic Ectodermal Dysplasia 3' (synonym),1
+phenotype,Elliptocytosis 2 (Disorder),MONDO:0007533,elliptocytosis 2,rescued,via 'Elliptocytosis 2' (exact),6
+phenotype,"Fanconi Anemia, Complementation Group A (Disorder)",MONDO:0009215,Fanconi anemia complementation group A,rescued,"via 'Fanconi Anemia, Complementation Group A' (normalized)",4
+phenotype,Heart Diseases,DOID:114,heart disease,rescued,via 'Heart disease' (exact),1
+phenotype,Hiv Infections,MONDO:0005109,HIV infectious disease,rescued,via 'Hiv infection' (synonym),3
+phenotype,Hypohaptoglobinemia (Disorder),MONDO:0013564,anhaptoglobinemia,rescued,via 'Hypohaptoglobinemia' (synonym),1
+phenotype,"Ichthyosiform Erythroderma, Congenital",HP:0007431,Congenital ichthyosiform erythroderma,rescued,via 'Congenital Ichthyosiform Erythroderma' (exact),2
+phenotype,Inflammatory Bowel Diseases,EFO:0003767; EFO:0000384; EFO:0000729,inflammatory bowel disease; crohn's disease; ulcerative colitis,rescued,via 'Inflammatory Bowel disease' (gwas_multi),3
+phenotype,Juvenile Nephropathic Cystinosis (Disorder),MONDO:0009066,juvenile nephropathic cystinosis,rescued,via 'Juvenile Nephropathic Cystinosis' (exact),1
+phenotype,Liver Diseases,DOID:409,liver disease,rescued,via 'Liver disease' (exact),2
+phenotype,"Malaria, Cerebral, Susceptibility To (Finding)",MONDO:0021024,"malaria, susceptibility to",rescued,"via 'Malaria, Cerebral, Susceptibility To' (synonym)",2
+phenotype,"Malaria, Susceptibility To (Finding)",MONDO:0021024,"malaria, susceptibility to",rescued,"via 'Malaria, Susceptibility To' (exact)",1
+phenotype,"Neoplastic Syndromes, Hereditary",MONDO:0015356,hereditary neoplastic syndrome,rescued,via 'Hereditary Neoplastic Syndromes' (synonym),50
+phenotype,Neurodegeneration With Brain Iron Accumulation (Nbia),MONDO:0018307,neurodegeneration with brain iron accumulation,rescued,via 'Neurodegeneration With Brain Iron Accumulation' (exact),3
+phenotype,Neutrophil Count (Procedure),EFO:0004833,neutrophil count,rescued,via 'Neutrophil Count' (gwas),1
+phenotype,Optic Atrophy 7 (Disorder),DOID:0111437,optic atrophy 7,rescued,via 'Optic Atrophy 7' (exact),2
+phenotype,"Optic Atrophy, Hereditary, Leber",MONDO:0010788,Leber hereditary optic neuropathy,rescued,via 'Leber Hereditary Optic Atrophy' (synonym),2
+phenotype,Osteogenesis Imperfecta Type Iii (Disorder),MONDO:0009804,osteogenesis imperfecta type 3,rescued,via 'Osteogenesis Imperfecta Type Iii' (synonym),1
+phenotype,Parkinsonian Disorders,MONDO:0021095,parkinsonian disorder,rescued,via 'Parkinsonian disorder' (exact),3
+phenotype,"Periodontitis, Juvenile",DOID:0061237,aggressive periodontitis 1,rescued,via 'Juvenile Periodontitis' (synonym),1
+phenotype,"Phenylketonuria, Maternal",MONDO:0016366,maternal phenylketonuria,rescued,via 'Maternal Phenylketonuria' (exact),1
+phenotype,"Respiratory Distress Syndrome, Newborn",MONDO:0700081,newborn respiratory distress syndrome,rescued,via 'Newborn Respiratory Distress Syndrome' (exact),1
+phenotype,Retinitis Pigmentosa 2 (Disorder),MONDO:0010723,retinitis pigmentosa 2,rescued,via 'Retinitis Pigmentosa 2' (exact),1
+phenotype,Retinitis Pigmentosa 38 (Disorder),MONDO:0013469,retinitis pigmentosa 38,rescued,via 'Retinitis Pigmentosa 38' (exact),2
+phenotype,Retinitis Pigmentosa 40 (Disorder),MONDO:0013429,retinitis pigmentosa 40,rescued,via 'Retinitis Pigmentosa 40' (exact),2
+phenotype,"Spastic Paraplegia 30, Autosomal Recessive (Disorder)",DOID:0070646,hereditary spastic paraplegia 30B,rescued,via 'Autosomal Recessive Spastic Paraplegia 30' (synonym),1
+phenotype,"Spastic Paraplegia 5A, Autosomal Recessive (Disorder)",MONDO:0010047,hereditary spastic paraplegia 5A,rescued,"via 'Spastic Paraplegia 5A, Autosomal Recessive' (synonym)",2
+phenotype,Stargardt Disease 1 (Disorder),DOID:0061241,Stargardt disease 1,rescued,via 'Stargardt Disease 1' (exact),8
+phenotype,Stickler Syndrome (Disorder),MONDO:0019354,Stickler syndrome,rescued,via 'Stickler Syndrome' (exact),1
+phenotype,Stomach Neoplasms,DOID:10534,stomach cancer,rescued,via 'Stomach cancer' (exact),1
+phenotype,"Stuttering, Developmental",HP:0025268,Stuttering,rescued,via 'Developmental Stuttering' (gwas),2
+phenotype,"Thrombocythemia, Essential",MONDO:0005029,essential thrombocythemia,rescued,via 'Essential Thrombocythemia' (exact),1
+phenotype,"Tuberculosis, Pulmonary",EFO:1000049,pulmonary tuberculosis,rescued,via 'Pulmonary Tuberculosis' (gwas),1
+phenotype,"Usher Syndrome, Type Ib (Disorder)",DOID:0070655,Usher syndrome type 1B,rescued,"via 'Usher Syndrome, Type Ib' (synonym)",1
+phenotype,"Xanthomatosis, Cerebrotendinous",MONDO:0008948,cerebrotendinous xanthomatosis,rescued,via 'Cerebrotendinous Xanthomatosis' (exact),4
+phenotype,keratitis-ichthyosis-deafness (KID) syndrome,MONDO:0018781,KID syndrome,rescued,via 'keratitis-ichthyosis-deafness syndrome' (synonym),1
+ethnicity,"Acholi, Alur, Baganda, Bagisu, Bakonjo, Banyankole, Banyoli, Banyorro, Basoga, Batorro, Iteso, Kumam, Langi, Luo, Ndebele, Shona",,,unmatched,,8
+ethnicity,"African American, Igbo",,,unmatched,,3
+ethnicity,"Afrikaner, Black, South African Coloured, Indian",,,unmatched,,3
+ethnicity,"Afrikaner, Indian",,,unmatched,,8
+ethnicity,"Afrikaner, South African Coloured",,,unmatched,,28
+ethnicity,"Afrikaner, South African Coloured, Xhosa",,,unmatched,,1
+ethnicity,"Amhara, Oromo",,,unmatched,,1
+ethnicity,"Arabic, Berber",,,unmatched,,5
+ethnicity,"Arabic, Berbers, Jewish",,,unmatched,,1
+ethnicity,"Arakeia, Danagla, Hawsa, Ja-alia, Kawahla",,,unmatched,,1
+ethnicity,"Bakola Pygmy, Beja, Boni, Borana, Bulala, Datog, Fulani, Iraqw, Hadza, Lemande, Luo, Mada, Sandawe, Sengwer, Yoruba",,,unmatched,,1
+ethnicity,"Bambara, Bozo, Dogon, Haoussa, Kasonkhe, Malinke, Minyaka, Mossi, Peuhl, Samogo, Senoufo, Soninke, Sonrhai, Toucouleur",,,unmatched,,2
+ethnicity,Bantu,,,unmatched,,14
+ethnicity,"Bantu, Nilo-Sahelian",,,unmatched,,1
+ethnicity,"Bantu, Semi-Bantu",,,unmatched,,10
+ethnicity,"Bariba, Berba",,,unmatched,,1
+ethnicity,"Beja, Hadza, Niger-Kordofanian, Sandawe",,,unmatched,,4
+ethnicity,"Berber, Arab",,,unmatched,,2
+ethnicity,Bini,,,unmatched,,2
+ethnicity,"Bini, Edo, Hausa, Ibo, Igbira, Yoruba",,,unmatched,,1
+ethnicity,"Chagga, Mgogo, Mmbena, Mmkonde, Mngoni, Mzigua, Pare, Wabondei, Wasambaa",,,unmatched,,9
+ethnicity,"Fula, Jola, Mandinka, Serehuli, Wolof",,,unmatched,,2
+ethnicity,"Fula, Jola, Mandinka, Wolof",,,unmatched,,9
+ethnicity,"Fulbe, Hausa",,,unmatched,,1
+ethnicity,"Guarani, Kaingang",,,unmatched,,2
+ethnicity,"Hausa, Igbo, Kikuyu, Luo, Maasai, Tanzanian Mixed Bantu, Shona, Yoruba, Zimbabwean San",,,unmatched,,18
+ethnicity,"Indo-Trinidadian, Afro-Trinidadian",,,unmatched,,4
+ethnicity,Jewish,,,unmatched,,26
+ethnicity,Kabyle,,,unmatched,,1
+ethnicity,"Lybian Jewish, Tunisian Jewish",,,unmatched,,1
+ethnicity,"Pulhars, Soninkes, Wolof",,,unmatched,,1
+ethnicity,Semi-Bantu,,,unmatched,,2
+ethnicity,South African Coloured,,,unmatched,,1
+ethnicity,"South African Coloured, Xhosa",,,unmatched,,8
+ethnicity,"Xhosa, Afrikaner",,,unmatched,,4
+phenotype,Acute Hiv Infection,,,unmatched,,1
+phenotype,"Ataxia, Spastic, 2, Autosomal Recessive (Disorder)",,,unmatched,,2
+phenotype,Beta^0^ Thalassemia,,,unmatched,,1
+phenotype,Blood Pressure Finding,,,unmatched,,1
+phenotype,Body Height,,,unmatched,,2
+phenotype,Brown Oculocutaneous Albinism,,,unmatched,,1
+phenotype,"Cataract, Congenital, Cerulean Type, 3",,,unmatched,,1
+phenotype,"Cataract, Punctate, Progressive Juvenile-Onset",,,unmatched,,1
+phenotype,"Central Core Disease, Autosomal Recessive",,,unmatched,,1
+phenotype,"Charcot-Marie-Tooth Neuropathy, Type 4B2, With Early-Onset Glaucoma",,,unmatched,,2
+phenotype,"Creutzfeldt-Jakob Disease, Familial",,,unmatched,,4
+phenotype,"Cystinosis, Benign, Nonnephropathic",,,unmatched,,1
+phenotype,"Deafness, Digenic, Gjb2,Gjb3 (Disorder)",,,unmatched,,5
+phenotype,"Deafness, Digenic, Gjb2,Gjb6 (Disorder)",,,unmatched,,7
+phenotype,Deficiency Of Glucose-6-Phosphate Dehydrogenase,,,unmatched,,1
+phenotype,Deficiency Of Monooxygenase,,,unmatched,,1
+phenotype,Deficiency Of Pyruvate Kinase,,,unmatched,,1
+phenotype,Disorder Of Achilles Tendon,,,unmatched,,7
+phenotype,Drug-Induced Liver Disease,,,unmatched,,1
+phenotype,Dwarfism,,,unmatched,,1
+phenotype,"Ectodermal Dysplasia 11A, Hypohidrotic,Hair,Tooth Type, Autosomal Dominant",,,unmatched,,1
+phenotype,"Ectodermal Dysplasia 11B, Hypohidrotic,Hair,Tooth Type, Autosomal Recessive",,,unmatched,,1
+phenotype,Encephalopathy Adverse Event,,,unmatched,,1
+phenotype,Estren-Dameshek Variant Of Fanconi Pancytopenia,,,unmatched,,1
+phenotype,Fucosidase Deficiency Disease,,,unmatched,,1
+phenotype,"Genetic Diseases, Inborn",,,unmatched,,18
+phenotype,"Glaucoma, Primary Open Angle, Adult-Onset (Disorder)",,,unmatched,,1
+phenotype,"Gm2-Gangliosidosis, Adult Chronic Type",,,unmatched,,2
+phenotype,"Hexosaminidase A Deficiency, Adult Type",,,unmatched,,2
+phenotype,Homocysteine Measurement,,,unmatched,,1
+phenotype,Hsan Type Iv,,,unmatched,,1
+phenotype,"Hyperandrogenism, Nonclassic Type, Due To 21-Hydroxylase Deficiency",,,unmatched,,3
+phenotype,"Hyperhomocysteinemia, Thrombotic, Cbs-Related",,,unmatched,,2
+phenotype,"Ichthyosis, Leukocyte Vacuoles, Alopecia, And Sclerosing Cholangitis",,,unmatched,,2
+phenotype,Infection Caused By Helicobacter Pylori,,,unmatched,,1
+phenotype,Lactase Persistence,,,unmatched,,5
+phenotype,"Lactic Acidosis, Congenital Infantile, Due To Lad Deficiency",,,unmatched,,1
+phenotype,Lipoid Proteinosis Of Urbach And Wiethe,,,unmatched,,1
+phenotype,Low Density Lipoprotein Cholesterol Level Quantitative Trait Locus 2,,,unmatched,,6
+phenotype,Masp2 Deficiency,,,unmatched,,2
+phenotype,Megaloblastic Anemia Due To Inborn Errors Of Metabolism,,,unmatched,,1
+phenotype,"Minicore Myopathy, Moderate, With Hand Involvement",,,unmatched,,1
+phenotype,"Multicore Myopathy, Moderate, With Hand Involvement",,,unmatched,,1
+phenotype,"Muscular Dystrophy, Congenital, 1C",,,unmatched,,3
+phenotype,Neoplasm Metastasis,,,unmatched,,3
+phenotype,"Neoplastic Syndromes, Hereditary  Breast-Ovarian Cancer",,,unmatched,,1
+phenotype,"Neuromuscular Disease, Congenital, With Uniform Type 1 Fiber (Disorder)",,,unmatched,,1
+phenotype,"Neuropathy, Hereditary Sensory, With Spastic Paraplegia, Autosomal Recessive",,,unmatched,,1
+phenotype,"Osteogenesis Imperfecta, Recessive Perinatal Lethal",,,unmatched,,1
+phenotype,"Parkinson Disease 6, Late-Onset, Susceptibility To",,,unmatched,,2
+phenotype,"Parkinson Disease, Familial, Type 1",,,unmatched,,1
+phenotype,Pfaundler-Hurler Syndrome,,,unmatched,,4
+phenotype,Piebaldism With Sensorineural Deafness,,,unmatched,,1
+phenotype,Pituitary Dwarfism Type 3,,,unmatched,,2
+phenotype,Pneumococcal Bacteraemia,,,unmatched,,2
+phenotype,Polycystic Ovarian Disease Due To 17-Ketosteroid Reductase Deficiency,,,unmatched,,1
+phenotype,"Polyendocrinopathies, Autoimmune",,,unmatched,,2
+phenotype,"Porphyria, South African Type",,,unmatched,,8
+phenotype,"Pseudoxanthoma Elasticum, Modifier Of Severity Of",,,unmatched,,8
+phenotype,"Pxe, Modifier Of Severity Of",,,unmatched,,7
+phenotype,Secondary Malignant Neoplasm Of Lymph Node,,,unmatched,,2
+phenotype,Severe Autosomal Recessive Muscular Dystrophy Of Childhood - North African Type (Disorder),,,unmatched,,1
+phenotype,Sickle Cell Trait,,,unmatched,,3
+phenotype,"Sickle Cell Trait, Trachoma",,,unmatched,,3
+phenotype,"Skin-Hair-Eye Pigmentation, Variation In, 4",,,unmatched,,1
+phenotype,"Spinal Muscular Atrophy, Distal, Autosomal Recessive, 5",,,unmatched,,1
+phenotype,"Tay-Sachs Disease, Pseudo-Ab Variant",,,unmatched,,2
+phenotype,Uric Acid Measurement (Procedure),,,unmatched,,5
+phenotype,"Usher Syndrome, Type I, French Variety, Formerly",,,unmatched,,1
+phenotype,"Usher Syndrome, Type Ia, Formerly",,,unmatched,,1
+phenotype,"Variegate Porphyria, Homozygous Variant",,,unmatched,,8
+phenotype,severe malarial anaemia (SMA),,,unmatched,,1
