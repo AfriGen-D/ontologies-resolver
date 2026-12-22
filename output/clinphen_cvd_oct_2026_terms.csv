@@ -1,0 +1,7 @@
+type,input_term,id,label,status,note,occurrences
+phenotype,Atherosclerosis,MONDO:0005311,atherosclerosis,exact,,34
+phenotype,Ischemic Stroke,MONDO:1060198,ischemic stroke,exact,,1
+phenotype,Ischemic stroke,MONDO:1060198,ischemic stroke,exact,,46
+phenotype,Myocardial infarction,MONDO:0005068,myocardial infarction,exact,,9
+ethnicity,Jewish Israeli,,,unmatched,,1
+phenotype,CVDs,,,unmatched,,30

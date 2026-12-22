@@ -1,0 +1,5 @@
+type,input_term,id,label,status,note,occurrences
+phenotype,Breast Cancer,MONDO:0007254,breast cancer,exact,,64
+phenotype,Breast cancer,MONDO:0007254,breast cancer,exact,,6
+phenotype,Nasopharyngeal carcinoma,MONDO:0015459,nasopharyngeal carcinoma,exact,,3
+phenotype,Breast & Ovarian Cancer,,,unmatched,,5
