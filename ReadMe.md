@@ -413,13 +413,14 @@ OLS lookups are cached in `.ols_cache_v3.json`. Re-running the same file skips a
 ## Workflow for Gen2Phen
 
 ```text
-1. Place raw curation sheets in samples/
-2. Run resolve_csv.py with explicit columns and appropriate ontologies
-3. Review the _review.csv — fix unmatched and fuzzy terms
-4. Add manual fixes to mappings.csv
-5. Re-run on the original file to apply fixes (or use --overwrite)
-6. Copy *_resolved.xlsx to Gen2Phen/import_csv/
-7. Run: python manage.py load_data
+1. Activate the virtual environment: source .venv/bin/activate 
+2. Place raw curation sheets in samples/
+3. Run resolve_csv.py with explicit columns and appropriate ontologies
+4. Review the _review.csv — fix unmatched and fuzzy terms
+5. Add manual fixes to mappings.csv
+6. Re-run on the original file to apply fixes (or use --overwrite)
+7. Copy *_resolved.xlsx to Gen2Phen/import_csv/
+8. Run: python manage.py load_data
 ```
 
 ## Notes
